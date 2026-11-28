@@ -28,13 +28,12 @@ class MainActivity : ComponentActivity() {
                 now = { LocalDateTime.now() },
                 onSelect = { update(data.copy(selected = it)) },
                 onToggleLang = { update(data.copy(lang = if (lang == "ar") "en" else "ar")) },
-                onSave = { id, name, y, m, d ->
+                onSave = { id, name, y, m, d, color ->
                     if (id == null) {
                         val newId = "p" + System.currentTimeMillis().toString(36) + (1000..9999).random()
-                        val color = Store.palette[data.people.size % Store.palette.size]
-                        update(data.copy(people = data.people + Person(newId, name, y, m, d, color), selected = newId))
+                                                update(data.copy(people = data.people + Person(newId, name, y, m, d, color), selected = newId))
                     } else {
-                        update(data.copy(people = data.people.map { if (it.id == id) it.copy(name = name, y = y, m = m, d = d) else it }, selected = id))
+                        update(data.copy(people = data.people.map { if (it.id == id) it.copy(name = name, y = y, m = m, d = d, color = color) else it }, selected = id))
                     }
                 },
                 onDelete = { id ->

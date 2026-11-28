@@ -27,8 +27,8 @@ object Store {
     private const val PREFS = "ayyam"
     private const val KEY = "state"
 
-    /** Same six colours as the web app. */
-    val palette = listOf(0xFFFF6B57.toInt(), 0xFFFFC93C.toInt(), 0xFF1FB5A8.toInt(), 0xFFFF8FB1.toInt(), 0xFF8FD16F.toInt(), 0xFF6FB4F5.toInt())
+    /** Same six colours as the web app (the Stitch design palette). */
+    val palette = listOf(0xFFE11D48.toInt(), 0xFFF59E0B.toInt(), 0xFF4A40E0.toInt(), 0xFF059669.toInt(), 0xFFDB2777.toInt(), 0xFF0284C7.toInt())
 
     fun encode(data: AyyamData): String {
         val people = JSONArray()

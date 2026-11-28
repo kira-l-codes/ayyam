@@ -43,11 +43,14 @@ class ScreenshotTest {
     )
     private val clock = LocalDateTime.of(2026, 11, 28, 16, 40, 0)
 
+    @Test fun editorWithPreview() { show("a", "en", editor = true); shoot("06-editor-en") }
+
     private fun show(selected: String?, lang: String, list: List<Person> = people, at: LocalDateTime = clock, editor: Boolean = false) {
+        compose.mainClock.autoAdvance = false
         compose.setContent {
             AyyamScreen(
                 ui = AyyamUi(list, selected, lang), now = { at },
-                onSelect = {}, onToggleLang = {}, onSave = { _, _, _, _, _ -> }, onDelete = {},
+                onSelect = {}, onToggleLang = {}, onSave = { _, _, _, _, _, _ -> }, onDelete = {},
                 editorOpenForTest = editor,
             )
         }

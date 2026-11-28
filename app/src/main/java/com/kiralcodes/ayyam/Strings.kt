@@ -35,6 +35,16 @@ class Strings(val lang: String) {
     val sure = p("Sure?", "متأكد؟")
     val delete = p("Delete", "حذف")
     val edit = p("Edit", "تعديل")
+    val search = p("Search by name", "ابحث بالاسم")
+    val monthTab = p("This month", "هالشهر")
+    val colour = p("Colour", "اللون")
+    val noMatch = p("Nobody matches.", "ما في حدا بيطابق.")
+    val bornShort = p("Born on", "وُلد يوم")
+    val livedShort = p("Days lived", "يوم من العمر")
+    val previewOld = p("years old", "سنة")
+    val previewNext = p("next birthday in", "العيد الجاي بعد")
+    val left = p("left", "باقي")
+    val tomorrow = p("tomorrow", "بكرا")
     val eName = p("Type a name.", "اكتب الاسم.")
     val eEmpty = p("Enter day, month and year.", "اكتب اليوم والشهر والسنة.")
     val eInvalid = p("That date does not exist.", "هالتاريخ مش موجود.")
@@ -63,8 +73,11 @@ class Strings(val lang: String) {
         return weekdayName(info.weekdayNext) + sep + longDate(info.next) + " · " + turning + " " + info.turning
     }
 
-    fun bornOn(info: AyyamLogic.Info) = p("Born on a ", "الميلاد كان يوم ") + weekdayName(info.weekdayBorn)
-    fun lived(info: AyyamLogic.Info) = "%,d".format(Locale.US, info.daysLived) + " " + p("days lived", "يوم من العمر")
+    fun bornDay(info: AyyamLogic.Info) = weekdayName(info.weekdayBorn)
+    fun livedCount(info: AyyamLogic.Info) = "%,d".format(Locale.US, info.daysLived)
+    fun badge(info: AyyamLogic.Info): String =
+        if (info.isToday) todayCard else if (info.daysUntil == 1L) tomorrow else "${info.daysUntil} ${unitDay(info.daysUntil)} $left"
+    fun sub(info: AyyamLogic.Info) = p("Turns", "رح يصير") + " ${info.turning} · " + weekdayName(info.weekdayNext)
 
     fun due(info: AyyamLogic.Info): String {
         if (info.isToday) return todayCard
