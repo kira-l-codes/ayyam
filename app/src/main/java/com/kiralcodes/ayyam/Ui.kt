@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -321,7 +322,7 @@ private fun Editor(person: Person?, today: LocalDate, onCancel: () -> Unit, onSa
             }
             Group {
                 Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(Strings.name, color = Palette.Text, fontSize = 17.sp, modifier = Modifier.size(width = 120.dp, height = 24.dp))
+                    Text(Strings.name, color = Palette.Text, fontSize = 17.sp, modifier = Modifier.width(120.dp))
                     BasicTextField(
                         value = name, onValueChange = { name = it.take(40) }, singleLine = true,
                         textStyle = TextStyle(color = Palette.Text, fontSize = 17.sp, textAlign = TextAlign.End), cursorBrush = SolidColor(Palette.Accent),
