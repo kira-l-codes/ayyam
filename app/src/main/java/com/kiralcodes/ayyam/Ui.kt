@@ -109,7 +109,8 @@ fun AyyamScreen(
     var editingId by remember { mutableStateOf<String?>(null) }
     var settingsOpen by remember { mutableStateOf(settingsOpenForTest) }
     var updatesOpen by remember { mutableStateOf(updatesOpenForTest) }
-    var bannerHidden by remember { mutableStateOf(false) }
+    var laterAtOpen by remember { mutableStateOf(-1) }
+    val bannerHidden = laterAtOpen == UpdateController.opens
     val opened = people.firstOrNull { it.id == openId }
 
     BackHandler(enabled = editor || opened != null || settingsOpen || updatesOpen) {
@@ -128,7 +129,7 @@ fun AyyamScreen(
                 updates = updates, currentVersion = currentVersion, bannerHidden = bannerHidden,
                 onUpdates = { updatesOpen = true },
                 onBannerUpdate = { updatesOpen = true; onInstallUpdate() },
-                onBannerLater = { bannerHidden = true },
+                onBannerLater = { laterAtOpen = UpdateController.opens },
             )
         } else {
             DetailScreen(

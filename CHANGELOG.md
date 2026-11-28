@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3 (2026-11-28)
+
+Android only.
+
+- **The update card comes back.** "Later" now hides the card only until the next time you open the app or come back to it. While a newer version exists, the card shows on every open.
+
 ## 1.2.2 (2026-11-28)
 
 Android only.
