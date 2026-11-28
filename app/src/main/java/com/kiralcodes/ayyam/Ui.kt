@@ -3,6 +3,17 @@
 package com.kiralcodes.ayyam
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,23 +75,28 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 
-/** Colours from the approved Stitch design "Ayyam Birthday Tracker": greys plus one blue accent. */
+/** Paper-calendar look: cream pages, dark ink, one tomato red. */
+val Display: FontFamily = FontFamily.Serif
+
 object Palette {
-    val Bg = Color(0xFFF6F3F5)
-    val Card = Color.White
-    val Text = Color(0xFF1B1B1D)
-    val Muted = Color(0xFF717786)
-    val Line = Color(0xFFE4E2E4)
-    val Chip = Color(0xFFE4E2E4)
-    val Accent = Color(0xFF0058BC)
-    val Danger = Color(0xFFBA1A1A)
+    val Bg = Color(0xFFF5EDDD)
+    val Paper = Color(0xFFFFFAEE)
+    val Card = Paper
+    val Text = Color(0xFF1F1A17)
+    val Muted = Color(0xFF7A6E63)
+    val Line = Color(0xFFE2D6BF)
+    val Chip = Color(0xFFEBE0C9)
+    val Accent = Color(0xFFD63A22)
+    val Danger = Color(0xFFB3261E)
+    val Tags = listOf(Color(0xFFD63A22), Color(0xFFF2B134), Color(0xFF8FB996), Color(0xFF5B8DB8), Color(0xFF8C6BB1))
+    fun tag(i: Int): Color = Tags[i.coerceIn(0, Tags.size - 1)]
 }
 
 @Composable
 fun AyyamScreen(
     people: List<Person>,
     now: () -> LocalDateTime,
-    onSave: (id: String?, name: String, y: Int, m: Int, d: Int) -> Unit,
+    onSave: (id: String?, name: String, y: Int, m: Int, d: Int, tag: Int) -> Unit,
     onDelete: (String) -> Unit,
     settings: ReminderSettings = ReminderSettings(),
     onSettings: (ReminderSettings) -> Unit = {},
@@ -144,7 +160,7 @@ fun AyyamScreen(
             Editor(
                 person = person, today = today,
                 onCancel = { editor = false },
-                onSave = { name, y, m, d -> onSave(person?.id, name, y, m, d); editor = false },
+                onSave = { name, y, m, d, tag -> onSave(person?.id, name, y, m, d, tag); editor = false },
             )
         }
     }
@@ -158,17 +174,20 @@ private fun ListScreen(
     var query by remember { mutableStateOf("") }
     val sorted = remember(people, today) { AyyamLogic.sort(people, today) }
     val q = query.trim()
-    val shown = sorted.filter { q.isEmpty() || it.name.contains(q, ignoreCase = true) }
+    val searching = q.isNotEmpty()
+    val shown = if (searching) sorted.filter { it.name.contains(q, ignoreCase = true) } else sorted.drop(1)
+    val hero = sorted.firstOrNull()
+    val context = LocalContext.current
 
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
     ) {
         item {
-            Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(Strings.title, color = Palette.Text, fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp)
-                Box(Modifier.size(44.dp).clickable(onClick = onAdd), contentAlignment = Alignment.Center) {
-                    Text("+", color = Palette.Accent, fontSize = 32.sp)
+            Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 16.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(Strings.title, color = Palette.Text, fontFamily = Display, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                Box(Modifier.size(44.dp).clip(CircleShape).background(Palette.Accent).clickable(onClick = onAdd), contentAlignment = Alignment.Center) {
+                    Text("+", color = Color.White, fontSize = 28.sp, modifier = Modifier.padding(bottom = 2.dp))
                 }
             }
         }
@@ -179,34 +198,39 @@ private fun ListScreen(
         if (sorted.isEmpty()) {
             item { Empty(onAdd) }
         } else {
+            if (hero != null && !searching) {
+                item {
+                    HeroPage(hero, today, onOpen = { onOpen(hero.id) }, onWish = { shareWishes(context, hero) })
+                }
+            }
             if (sorted.size >= 2) {
                 item {
-                    Box(Modifier.padding(top = 4.dp, bottom = 8.dp).fillMaxWidth().height(40.dp).clip(RoundedCornerShape(10.dp)).background(Palette.Chip).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
-                        if (query.isEmpty()) Text(Strings.search, color = Palette.Muted, fontSize = 17.sp)
+                    Box(Modifier.padding(top = 16.dp, bottom = 4.dp).fillMaxWidth().height(44.dp).clip(RoundedCornerShape(22.dp)).background(Palette.Chip).padding(horizontal = 18.dp), contentAlignment = Alignment.CenterStart) {
+                        if (query.isEmpty()) Text(Strings.search, color = Palette.Muted, fontSize = 16.sp)
                         BasicTextField(
                             value = query, onValueChange = { query = it.take(40) }, singleLine = true,
-                            textStyle = TextStyle(color = Palette.Text, fontSize = 17.sp), cursorBrush = SolidColor(Palette.Accent),
+                            textStyle = TextStyle(color = Palette.Text, fontSize = 16.sp), cursorBrush = SolidColor(Palette.Accent),
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }
             }
-            item { Section("Upcoming (${sorted.size})") }
-            item {
-                Group {
-                    if (shown.isEmpty()) {
-                        Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(Strings.noMatches, color = Palette.Muted, fontSize = 15.sp)
-                        }
-                    }
-                    shown.forEachIndexed { i, p ->
-                        if (i > 0) Divider()
-                        PersonRow(p, today) { onOpen(p.id) }
-                    }
+            if (shown.isEmpty() && searching) {
+                item { Text(Strings.noMatches, color = Palette.Muted, fontSize = 15.sp, modifier = Modifier.padding(16.dp)) }
+            }
+            // Grouped by the month of the next birthday: this month first, then each month after.
+            val groups = shown.groupBy { AyyamLogic.describe(it.birth, today).next.let { n -> n.year * 12 + n.monthValue } }
+            groups.forEach { (key, members) ->
+                val sample = AyyamLogic.describe(members.first().birth, today).next
+                val label = if (searching) Strings.matches else Strings.monthLabel(sample, today)
+                item(key = "h$key") { MonthHeader(label) }
+                items(members.size, key = { members[it].id }) { i ->
+                    PersonRow(members[i], today) { onOpen(members[i].id) }
                 }
+                if (searching) return@forEach
             }
             item {
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(24.dp))
                 Group {
                     Row(
                         Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).clickable(onClick = onNotifications).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -236,16 +260,80 @@ private fun ListScreen(
     }
 }
 
+/** The next birthday as one tear-off page. On the day itself the page turns red. */
+@Composable
+private fun HeroPage(p: Person, today: LocalDate, onOpen: () -> Unit, onWish: () -> Unit) {
+    val info = AyyamLogic.describe(p.birth, today)
+    val shape = RoundedCornerShape(18.dp)
+    val isToday = info.isToday
+    val paper = if (isToday) Palette.Accent else Palette.Paper
+    val ink = if (isToday) Color(0xFFFFF4E0) else Palette.Text
+    Box(Modifier.fillMaxWidth().shadow(3.dp, shape).clip(shape).background(paper).clickable(onClick = onOpen)) {
+        if (isToday) Confetti(Modifier.matchParentSize())
+        Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 22.dp, start = 20.dp, end = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(10.dp).clip(CircleShape).background(if (isToday) Color(0xFF8E2312) else Palette.Line))
+                Text(Strings.nextBirthday.uppercase(), color = ink.copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp)
+                Box(Modifier.size(10.dp).clip(CircleShape).background(if (isToday) Color(0xFF8E2312) else Palette.Line))
+            }
+            Text(info.next.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.UK).uppercase(), color = ink.copy(alpha = 0.75f), fontSize = 14.sp, letterSpacing = 3.sp, modifier = Modifier.padding(top = 6.dp))
+            Text(info.next.dayOfMonth.toString(), color = ink, fontFamily = Display, fontSize = 96.sp, fontWeight = FontWeight.Bold, lineHeight = 100.sp)
+            Text(p.name, color = ink, fontFamily = Display, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(Strings.turns(info.turning), color = ink.copy(alpha = 0.8f), fontFamily = Display, fontStyle = FontStyle.Italic, fontSize = 18.sp, modifier = Modifier.padding(top = 2.dp))
+            Spacer(Modifier.height(14.dp))
+            if (isToday) {
+                Box(Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(25.dp)).background(Palette.Paper).clickable(onClick = onWish), contentAlignment = Alignment.Center) {
+                    Text(Strings.sendWishes, color = Palette.Accent, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                }
+            } else {
+                Stamp(Strings.due(info))
+            }
+        }
+    }
+}
+
+/** A rubber stamp: a tilted outline with the words inside. */
+@Composable
+private fun Stamp(text: String) {
+    Box(Modifier.rotate(-3f).border(2.dp, Palette.Accent, RoundedCornerShape(6.dp)).padding(horizontal = 14.dp, vertical = 6.dp)) {
+        Text(text.uppercase(), color = Palette.Accent, fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+    }
+}
+
+/** Flat paper cut-outs, scattered the same way every time. */
+@Composable
+private fun Confetti(modifier: Modifier) {
+    val colors = listOf(Color(0xFFF2B134), Color(0xFFFFF4E0), Color(0xFF8FB996), Color(0xFFF7C9BC))
+    Canvas(modifier) {
+        val rnd = java.util.Random(7)
+        repeat(26) { i ->
+            val x = rnd.nextFloat() * size.width
+            val y = rnd.nextFloat() * size.height
+            val s = (6 + rnd.nextInt(9)).dp.toPx()
+            rotate(rnd.nextFloat() * 90f, Offset(x, y)) {
+                drawRect(colors[i % colors.size].copy(alpha = 0.85f), Offset(x, y), androidx.compose.ui.geometry.Size(s, s * 0.55f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun MonthHeader(text: String) {
+    Row(Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 6.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text.uppercase(), color = Palette.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        Box(Modifier.padding(start = 10.dp).weight(1f).height(1.dp).background(Palette.Line))
+    }
+}
+
 @Composable
 private fun Empty(onAdd: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 64.dp, start = 24.dp, end = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).background(Palette.Chip), contentAlignment = Alignment.Center) {
-            Text("31", color = Palette.Muted, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-        }
-        Text(Strings.emptyTitle, color = Palette.Text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
+    val shape = RoundedCornerShape(18.dp)
+    Column(Modifier.fillMaxWidth().padding(top = 24.dp).shadow(3.dp, shape).clip(shape).background(Palette.Paper).padding(horizontal = 24.dp, vertical = 36.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("?", color = Palette.Line, fontFamily = Display, fontSize = 96.sp, fontWeight = FontWeight.Bold)
+        Text(Strings.emptyTitle, color = Palette.Text, fontFamily = Display, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
         Text(Strings.emptyBody, color = Palette.Muted, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(bottom = 24.dp))
-        Box(Modifier.height(48.dp).clip(RoundedCornerShape(10.dp)).background(Palette.Accent).clickable(onClick = onAdd).padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
-            Text(Strings.add, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Box(Modifier.height(52.dp).clip(RoundedCornerShape(26.dp)).background(Palette.Accent).clickable(onClick = onAdd).padding(horizontal = 28.dp), contentAlignment = Alignment.Center) {
+            Text(Strings.add, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -277,16 +365,20 @@ private fun Avatar(name: String, size: Int) {
 private fun PersonRow(p: Person, today: LocalDate, onClick: () -> Unit) {
     val info = AyyamLogic.describe(p.birth, today)
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(Palette.Paper).clickable(onClick = onClick).height(IntrinsicSize.Min),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Avatar(p.name, 40)
-        Column(Modifier.weight(1f)) {
-            Text(p.name, color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(Strings.rowSub(info), color = Palette.Muted, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.width(64.dp).padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(info.next.dayOfMonth.toString(), color = Palette.Text, fontFamily = Display, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp)
+            Text(Strings.weekdayName(info.weekdayNext).take(3).uppercase(), color = Palette.Muted, fontSize = 11.sp, letterSpacing = 1.sp)
         }
-        Text(Strings.due(info), color = if (info.isToday) Palette.Accent else Palette.Muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Box(Modifier.width(1.dp).fillMaxHeight().padding(vertical = 10.dp).background(Palette.Line))
+        Column(Modifier.weight(1f).padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Text(p.name, color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(Strings.turns(info.turning), color = Palette.Muted, fontFamily = Display, fontStyle = FontStyle.Italic, fontSize = 15.sp)
+        }
+        Text(Strings.due(info), color = if (info.isToday) Palette.Accent else Palette.Muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.padding(end = 12.dp))
+        Box(Modifier.width(8.dp).fillMaxHeight().background(Palette.tag(p.tag)))
     }
 }
 
@@ -294,40 +386,73 @@ private fun PersonRow(p: Person, today: LocalDate, onClick: () -> Unit) {
 private fun DetailScreen(p: Person, today: LocalDate, now: LocalDateTime, onBack: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     val info = AyyamLogic.describe(p.birth, today)
     var armed by remember(p.id) { mutableStateOf(false) }
+    val context = LocalContext.current
+    val shape = RoundedCornerShape(18.dp)
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 32.dp)) {
         Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text("\u2039 ${Strings.back}", color = Palette.Accent, fontSize = 17.sp, modifier = Modifier.defaultMinSize(minHeight = 44.dp).clickable(onClick = onBack).padding(vertical = 10.dp, horizontal = 4.dp))
             Text(Strings.edit, color = Palette.Accent, fontSize = 17.sp, modifier = Modifier.defaultMinSize(minHeight = 44.dp).clickable(onClick = onEdit).padding(vertical = 10.dp, horizontal = 4.dp))
         }
-        Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Avatar(p.name, 84)
-            Text(p.name, color = Palette.Text, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
-            Text(Strings.years(info.years), color = Palette.Text, fontSize = 44.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp, modifier = Modifier.padding(top = 4.dp))
-            Text(Strings.bornLine(p.birth, info), color = Palette.Muted, fontSize = 15.sp, textAlign = TextAlign.Center)
+        Column(Modifier.fillMaxWidth().shadow(3.dp, shape).clip(shape).background(Palette.Paper).padding(vertical = 22.dp, horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(info.years.toString(), color = Palette.Text, fontFamily = Display, fontSize = 84.sp, fontWeight = FontWeight.Bold, lineHeight = 88.sp)
+            Text(if (info.years == 1) "year old" else "years old", color = Palette.Muted, fontSize = 14.sp, letterSpacing = 2.sp)
+            Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(12.dp).clip(CircleShape).background(Palette.tag(p.tag)))
+                Text(p.name, color = Palette.Text, fontFamily = Display, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.padding(start = 10.dp))
+            }
+            Text(Strings.bornLine(p.birth, info), color = Palette.Muted, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
         }
-        Section("Age")
-        Group {
-            KeyValue("Exact age", Strings.exactAge(info))
-            Divider(); KeyValue("Days lived", Strings.livedCount(info))
-            Divider(); KeyValue("Born on", Strings.weekdayName(info.weekdayBorn))
-        }
-        Section("Next birthday")
-        Group {
-            KeyValue("Date", Strings.longDate(info.next))
-            Divider(); KeyValue("Day of week", Strings.weekdayName(info.weekdayNext))
-            Divider(); KeyValue("Turning", info.turning.toString())
-            Divider(); KeyValue("Countdown", countdownText(info, now), accent = info.isToday)
-        }
-        Spacer(Modifier.height(24.dp))
-        Group {
-            Box(
-                Modifier.fillMaxWidth().height(52.dp).clickable { if (armed) onDelete() else armed = true },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(if (armed) Strings.deleteAgain else Strings.delete, color = Palette.Danger, fontSize = 17.sp, fontWeight = if (armed) FontWeight.SemiBold else FontWeight.Normal)
+        MonthHeader(Strings.nextBirthday)
+        Text(Strings.longDate(info.next) + " \u00B7 " + Strings.weekdayName(info.weekdayNext) + " \u00B7 " + Strings.turns(info.turning), color = Palette.Text, fontSize = 16.sp, modifier = Modifier.padding(start = 4.dp, bottom = 10.dp))
+        if (info.isToday) {
+            Text(Strings.today, color = Palette.Accent, fontFamily = Display, fontSize = 32.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+        } else {
+            val zone = ZoneId.systemDefault()
+            val t = (Duration.between(now.atZone(zone), info.next.atStartOfDay(zone)).toMillis().coerceAtLeast(0)) / 1000
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Tile((t / 86400).toString(), "days", Modifier.weight(1f))
+                Tile("%02d".format((t / 3600) % 24), "hours", Modifier.weight(1f))
+                Tile("%02d".format((t / 60) % 60), "min", Modifier.weight(1f))
+                Tile("%02d".format(t % 60), "sec", Modifier.weight(1f))
             }
         }
+        MonthHeader("Life in numbers")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Tile(Strings.livedCount(info).removeSuffix(" days"), "days lived", Modifier.weight(1f), small = true)
+            Tile(Strings.weekdayName(info.weekdayBorn), "born on", Modifier.weight(1f), small = true)
+            Tile(info.daysUntil.toString(), "days to go", Modifier.weight(1f), small = true)
+        }
+        Text(Strings.exactAge(info), color = Palette.Muted, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
+        Spacer(Modifier.height(24.dp))
+        Box(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(27.dp)).background(Palette.Accent).clickable { shareWishes(context, p) }, contentAlignment = Alignment.Center) {
+            Text(Strings.sendWishes, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        }
+        Box(Modifier.fillMaxWidth().padding(top = 10.dp).height(50.dp).clip(RoundedCornerShape(25.dp)).border(1.5.dp, Palette.Line, RoundedCornerShape(25.dp)).clickable(onClick = onEdit), contentAlignment = Alignment.Center) {
+            Text(Strings.edit, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        }
+        Box(Modifier.fillMaxWidth().padding(top = 6.dp).height(48.dp).clickable { if (armed) onDelete() else armed = true }, contentAlignment = Alignment.Center) {
+            Text(if (armed) Strings.deleteAgain else Strings.delete, color = Palette.Danger, fontSize = 15.sp, fontWeight = if (armed) FontWeight.SemiBold else FontWeight.Normal)
+        }
     }
+}
+
+@Composable
+private fun Tile(value: String, label: String, modifier: Modifier, small: Boolean = false) {
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Palette.Paper).padding(vertical = if (small) 12.dp else 14.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, color = Palette.Text, fontFamily = Display, fontSize = if (small) 20.sp else 28.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(label, color = Palette.Muted, fontSize = 12.sp, maxLines = 1)
+    }
+}
+
+/** The system share sheet with a ready message; the user picks the app. */
+private fun shareWishes(context: android.content.Context, p: Person) {
+    val first = p.name.trim().split(Regex("\\s+")).firstOrNull().orEmpty()
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(android.content.Intent.EXTRA_TEXT, Strings.wishText(first))
+    }
+    val chooser = android.content.Intent.createChooser(send, Strings.sendWishes).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    try { context.startActivity(chooser) } catch (_: Exception) { }
 }
 
 private fun countdownText(info: AyyamLogic.Info, now: LocalDateTime): String {
@@ -355,7 +480,8 @@ private fun KeyValue(label: String, value: String, accent: Boolean = false) {
 
 /** A bottom sheet drawn inside the screen, like the web app's. */
 @Composable
-private fun Editor(person: Person?, today: LocalDate, onCancel: () -> Unit, onSave: (String, Int, Int, Int) -> Unit) {
+private fun Editor(person: Person?, today: LocalDate, onCancel: () -> Unit, onSave: (String, Int, Int, Int, Int) -> Unit) {
+    var tag by remember { mutableStateOf(person?.tag ?: 0) }
     var name by remember { mutableStateOf(person?.name ?: "") }
     var date by remember { mutableStateOf(person?.birth) }
     var picking by remember { mutableStateOf(false) }
@@ -371,7 +497,7 @@ private fun Editor(person: Person?, today: LocalDate, onCancel: () -> Unit, onSa
         if (d == null) { error = Strings.eDate; return }
         val bad = AyyamLogic.check(d.year, d.monthValue, d.dayOfMonth, today)
         if (bad != null) { error = Strings.problem(bad); return }
-        onSave(n.take(40), d.year, d.monthValue, d.dayOfMonth)
+        onSave(n.take(40), d.year, d.monthValue, d.dayOfMonth, tag)
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -405,6 +531,14 @@ private fun Editor(person: Person?, today: LocalDate, onCancel: () -> Unit, onSa
                 Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).clickable { picking = true }.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(Strings.dob, color = Palette.Text, fontSize = 17.sp)
                     Text(date?.let { Strings.longDate(it) } ?: Strings.pick, color = Palette.Accent, fontSize = 17.sp)
+                }
+            }
+            Text(Strings.colour, color = Palette.Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 14.dp))
+            Row(Modifier.padding(start = 16.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Palette.Tags.forEachIndexed { i, c ->
+                    Box(
+                        Modifier.size(36.dp).clip(CircleShape).background(c).then(if (i == tag) Modifier.border(3.dp, Palette.Text, CircleShape) else Modifier).clickable { tag = i },
+                    )
                 }
             }
             Text(previewInfo?.let { Strings.preview(it) } ?: "", color = Palette.Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 14.dp).defaultMinSize(minHeight = 18.dp))

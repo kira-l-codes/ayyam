@@ -11,6 +11,7 @@ data class Person(
     val y: Int,
     val m: Int,
     val d: Int,
+    val tag: Int = 0,
 ) {
     val birth: LocalDate get() = LocalDate.of(y, m, d)
 }
@@ -25,7 +26,7 @@ object Store {
     fun encode(data: AyyamData): String {
         val people = JSONArray()
         data.people.forEach { p ->
-            people.put(JSONObject().put("id", p.id).put("name", p.name).put("y", p.y).put("m", p.m).put("d", p.d))
+            people.put(JSONObject().put("id", p.id).put("name", p.name).put("y", p.y).put("m", p.m).put("d", p.d).put("tag", p.tag))
         }
         return JSONObject().put("v", 2).put("people", people).toString()
     }
@@ -46,7 +47,7 @@ object Store {
                 val d = o.optInt("d", -1)
                 if (id.isEmpty() || !o.has("name")) continue
                 if (AyyamLogic.check(y, m, d, LocalDate.of(9999, 12, 31)) != null) continue
-                people.add(Person(id, name, y, m, d))
+                people.add(Person(id, name, y, m, d, o.optInt("tag", 0).coerceIn(0, 4)))
             }
             AyyamData(people)
         } catch (e: Exception) {

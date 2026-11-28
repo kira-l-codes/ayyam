@@ -10,7 +10,7 @@ one `main` branch.
 ## The look: three tries, the last one stays (2026-11-28)
 1. A warm cream/coral/turquoise design made by hand. Rejected.
 2. A Google Stitch design with crimson, amber and indigo, display fonts, gradients, a ring and confetti. Rejected as decorative and "AI looking".
-3. A second Stitch design asked for restraint: one blue accent (#0058bc), system fonts, no gradients, grouped lists, large title, bottom sheet. Approved. This is what ships.
+3. A second Stitch design asked for restraint: one blue accent (#0058bc), system fonts, no gradients, grouped lists, large title, bottom sheet. Approved for 1.0 to 1.2.
 
 Scope taken from it: list with search, detail, add/edit with a date picker, empty state.
 Left out on purpose: the tabs, bottom navigation, reminders, import from contacts, cloud archival, share
@@ -106,3 +106,8 @@ The owner opened the app after a release and saw nothing until he pressed Check 
 
 ## Update card returns on every open (decided 2026-11-28)
 The owner wants to be reminded each time. "Later" hides the card only until the next app open or return, counted by the updater (a counter that changes on every resume), not for the rest of the process. The card stays out of the way while the Updates screen is open.
+
+## 1.3.0: paper-calendar redesign
+The blue grouped-list look was called flat and generic. A third Stitch design, "Ayyam Tactile Ephemera", was approved: paper pages, ink, tomato red, serif numerals (system serif font, no font files), a hero page for the next birthday, a list grouped by month, a red Today page with confetti.
+Three additions were approved with it: Send wishes (share sheet on Android, share or copy on web), a colour tag per person (5 colours, a `tag` number in the stored person, ignored by older versions), and the Today screen.
+Kept from before: the Material date picker, reminders, widgets, the updater, search and the two-tap delete. Stitch extras (search icons, "Close kin" text, wheel pickers) were not built.

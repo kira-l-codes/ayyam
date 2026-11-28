@@ -2,7 +2,7 @@
 
 Enter a birthday. Ayyam shows the age in years, months and days, a live countdown to the next
 birthday, the weekday it falls on, and how many days that person has lived. People are saved on the
-device, sorted by who is next. A plain, native-looking app: system fonts, one blue accent.
+device, sorted by who is next. A paper-calendar look: cream pages, dark ink, one tomato red, system serif numbers.
 
 - **Web:** https://kira-l-codes.github.io/ayyam/
 - **Android:** download `app-release.apk` from the latest [release](https://github.com/kira-l-codes/ayyam/releases/latest)
@@ -16,7 +16,7 @@ device, sorted by who is next. A plain, native-looking app: system fonts, one bl
 - Android only: update from inside the app. The app asks GitHub each time it opens, at most every 3 minutes (switch in Updates), whether a newer release exists and installs it after the user confirms.
 - English only. Everything stays on the device. No account, no analytics. The only network request is the update check and download from this repository's releases (Android).
 
-The look comes from Google Stitch (project "Ayyam Birthday Tracker"): grouped lists, large title, one accent colour (#0058bc).
+The look comes from Google Stitch (project "Ayyam Birthday Tracker App", style "Ayyam Tactile Ephemera"): a paper page for the next birthday, a list grouped by month, a red Today page, tomato red (#d63a22) on cream (#f5eddd). Each person can carry one of five colour tags, kept on the device.
 
 ## Layout
 

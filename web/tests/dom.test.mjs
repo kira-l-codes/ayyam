@@ -186,8 +186,28 @@ test("names are shown as text, never as markup", async () => {
   assert.equal(w.document.querySelectorAll("#detail img").length, 0);
 });
 
-test("initials come from the first and last word of the name", async () => {
+test("a colour tag is saved with the person and groups show month headings", async () => {
   const w = await open();
   addPerson(w, "sarah  jane jenkins", "1990-03-01");
-  assert.equal(w.document.querySelector("#list .avatar").textContent, "SJ");
+  assert.equal(w.document.querySelectorAll("#list .month-head").length, 1);
+  assert.equal(w.document.querySelector("#next .nm").textContent, "sarah  jane jenkins");
+  $(w, "add").click();
+  $(w, "name").value = "Tagged";
+  $(w, "date").value = "1992-09-09";
+  w.document.querySelectorAll("#tags .sw")[3].click();
+  submitSheet(w);
+  const saved = JSON.parse(w.localStorage.getItem("ayyam.v1"));
+  assert.equal(saved.people.find(p => p.name === "Tagged").tag, 3);
+  assert.equal(saved.people.find(p => p.name !== "Tagged").tag, 0);
+});
+
+test("send wishes copies a ready message", async () => {
+  const w = await open();
+  let copied = "";
+  Object.defineProperty(w.navigator, "clipboard", { value: { writeText: t => { copied = t; return Promise.resolve(); } }, configurable: true });
+  addPerson(w, "Sarah Jenkins", "1990-03-01");
+  openFirst(w);
+  $(w, "wish").click();
+  assert.match(copied, /^Happy birthday, Sarah!/);
+  assert.equal($(w, "toast").hidden, false);
 });

@@ -8,7 +8,7 @@ import org.junit.Test
 class StoreTest {
     @Test
     fun roundTripKeepsEverything() {
-        val data = AyyamData(listOf(Person("a", "Sam \"S\"", 2020, 9, 9), Person("b", "ماما", 1965, 12, 3)))
+        val data = AyyamData(listOf(Person("a", "Sam \"S\"", 2020, 9, 9, 3), Person("b", "ماما", 1965, 12, 3)))
         assertEquals(data, Store.decode(Store.encode(data)))
     }
 

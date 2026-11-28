@@ -9,6 +9,17 @@
   var editingId = null;  // person being edited in the sheet, null when adding
   var armed = false;     // delete needs a second tap
   var query = "";
+  var tagPick = 0;
+  var TAGS = ["#d63a22", "#f2b134", "#8fb996", "#5b8db8", "#8c6bb1"];
+  function wishText(name) { var first = name.trim().split(/\s+/)[0] || ""; return first ? "Happy birthday, " + first + "! \uD83C\uDF82" : "Happy birthday! \uD83C\uDF82"; }
+  function sendWishes(p) {
+    var text = wishText(p.name);
+    if (navigator.share) { navigator.share({ text: text }).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function () {});
+    toast("Message copied");
+  }
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 2200); }
+  function monthLabel(info, td) { return info.next.y === td.y && info.next.m === td.m ? "This month" : new Intl.DateTimeFormat("en-GB", { month: "long", year: info.next.y !== td.y ? "numeric" : undefined, timeZone: "UTC" }).format(utc(info.next)); }
 
   function $(id) { return document.getElementById(id); }
   function nowMs() { return typeof window.AYYAM_NOW === "function" ? window.AYYAM_NOW() : Date.now(); }
@@ -39,7 +50,7 @@
       var people = Array.isArray(data.people) ? data.people : [];
       state.people = people.filter(function (p) {
         return p && typeof p.id === "string" && typeof p.name === "string" && L.check({ y: p.y, m: p.m, d: p.d }, { y: 9999, m: 12, d: 31 }) === null;
-      }).map(function (p) { return { id: p.id, name: p.name, y: p.y, m: p.m, d: p.d }; });
+      }).map(function (p) { var t = Number(p.tag); return { id: p.id, name: p.name, y: p.y, m: p.m, d: p.d, tag: t >= 0 && t <= 4 ? Math.floor(t) : 0 }; });
     } catch (e) {
       // Keep the unreadable text so nothing is lost silently, and start clean.
       try { window.localStorage.setItem(KEY + ".unreadable", raw); } catch (e2) { /* storage full or blocked */ }
@@ -73,7 +84,7 @@
       $("empty-add").addEventListener("click", function () { openSheet(null); });
     }
     $("search-wrap").hidden = all.length < 2;
-    $("people-title").hidden = all.length === 0;
+    $("people-title").hidden = true;
     $("people-title").textContent = "Upcoming (" + all.length + ")";
     var ul = $("list");
     ul.innerHTML = "";
@@ -83,16 +94,37 @@
       none.className = "row"; none.innerHTML = '<span class="sub">No matches</span>';
       ul.appendChild(none);
     }
+    var np = $("next");
+    np.hidden = !all.length || !!q;
+    if (!np.hidden) {
+      var h = all[0], hi = L.describe(birth(h), td);
+      np.className = "next page" + (hi.isToday ? " is-today" : "");
+      np.innerHTML = (hi.isToday ? confettiHtml() : "") + '<div class="eyebrow">Next birthday</div><div class="mon">' + esc(new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" }).format(utc(hi.next))) + '</div><div class="bigday">' + hi.next.d + '</div><div class="nm">' + esc(h.name) + '</div><div class="turns">Turns ' + hi.turning + '</div>' +
+        (hi.isToday ? '<button class="wish" id="hero-wish" type="button">Send wishes</button>' : '<div class="stamp">' + esc(dueText(hi)) + '</div>');
+      np.onclick = function () { show(h.id); };
+      var hw = $("hero-wish");
+      if (hw) hw.addEventListener("click", function (ev) { ev.stopPropagation(); sendWishes(h); });
+    }
+    var lastKey = null;
     shown.forEach(function (p) {
       var info = L.describe(birth(p), td);
+      var key = q ? "m" : info.next.y * 12 + info.next.m;
+      if (key !== lastKey) {
+        lastKey = key;
+        var head = document.createElement("li");
+        head.className = "month-head";
+        head.textContent = q ? "Matches" : monthLabel(info, td);
+        ul.appendChild(head);
+      }
       var li = document.createElement("li");
       li.className = "row person";
       li.setAttribute("data-id", p.id);
       li.tabIndex = 0;
       li.setAttribute("role", "button");
-      li.innerHTML = '<span class="avatar" aria-hidden="true">' + esc(initials(p.name)) + '</span>' +
+      li.innerHTML = '<span class="stub" aria-hidden="true"><b>' + info.next.d + '</b><i>' + esc(weekdayName(info.weekdayNext).slice(0, 3)) + '</i></span>' +
         '<span class="grow"><div class="name">' + esc(p.name) + '</div><div class="sub">Turns ' + info.turning + " &middot; " + esc(weekdayName(info.weekdayNext) + ", " + shortDate(info.next)) + '</div></span>' +
-        '<span class="due' + (info.isToday ? " today" : "") + '">' + esc(dueText(info)) + "</span>";
+        '<span class="due' + (info.isToday ? " today" : "") + '">' + esc(dueText(info)) + "</span>" +
+        '<span class="tagbar" style="background:' + TAGS[p.tag || 0] + '"></span>';
       li.addEventListener("click", function () { show(p.id); });
       li.addEventListener("keydown", function (ev) { if (ev.key === "Enter") show(p.id); });
       ul.appendChild(li);
@@ -100,6 +132,12 @@
     $("footer").textContent = all.length ? all.length + " " + plural(all.length, "birthday", "birthdays") + " saved" : "";
   }
 
+  function confettiHtml() {
+    var cols = ["#f2b134", "#fff4e0", "#8fb996", "#f7c9bc"], out = "", seed = 7;
+    function r() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    for (var i = 0; i < 26; i++) out += '<i class="conf" style="left:' + Math.round(r() * 100) + "%;top:" + Math.round(r() * 100) + "%;background:" + cols[i % 4] + ";transform:rotate(" + Math.round(r() * 90) + 'deg)"></i>';
+    return out;
+  }
   function kv(label, value, id, cls) {
     return '<li class="row kv"><span>' + esc(label) + '</span><span class="v' + (cls ? " " + cls : "") + '"' + (id ? ' id="' + id + '"' : "") + ">" + esc(value) + "</span></li>";
   }
@@ -119,15 +157,17 @@
     var info = L.describe(birth(p), today());
     var exact = info.years + " " + plural(info.years, "year", "years") + ", " + info.months + " " + plural(info.months, "month", "months") + ", " + info.days + " " + plural(info.days, "day", "days");
     $("detail").innerHTML =
-      '<div class="who"><div class="avatar big" aria-hidden="true">' + esc(initials(p.name)) + '</div><h2 id="d-name">' + esc(p.name) + "</h2>" +
-      '<div class="years" id="age-num">' + info.years + " " + plural(info.years, "year", "years") + '</div>' +
+      '<div class="who page"><div class="years" id="age-num">' + info.years + " " + plural(info.years, "year", "years") + '</div>' +
+      '<h2 id="d-name"><i class="dot" style="background:' + TAGS[p.tag || 0] + '"></i>' + esc(p.name) + "</h2>" +
       '<p class="meta" id="born-line">Born ' + esc(weekdayName(info.weekdayBorn) + ", " + longDate(birth(p))) + "</p></div>" +
       '<h2 class="section">Age</h2><ul class="group">' +
       kv("Exact age", exact, "age-exact") + kv("Days lived", num(info.daysLived) + " days", "days-lived") + kv("Born on", weekdayName(info.weekdayBorn), "born-on") + "</ul>" +
       '<h2 class="section">Next birthday</h2><ul class="group">' +
       kv("Date", longDate(info.next), "next-date") + kv("Day of week", weekdayName(info.weekdayNext), "next-day") + kv("Turning", String(info.turning), "next-turning") +
       kv("Countdown", countdownText(), "countdown", info.isToday ? "accent" : "") + "</ul>" +
-      '<div class="group actions"><button class="danger' + (armed ? " armed" : "") + '" id="delete" type="button">' + (armed ? "Tap again to delete" : "Delete") + "</button></div>";
+      '<button class="wish solid" id="wish" type="button">Send wishes</button>' +
+      '<div class="actions"><button class="danger' + (armed ? " armed" : "") + '" id="delete" type="button">' + (armed ? "Tap again to delete" : "Delete") + "</button></div>";
+    $("wish").addEventListener("click", function () { sendWishes(p); });
     $("delete").addEventListener("click", function () {
       if (!armed) { armed = true; renderDetail(); return; }
       state.people = state.people.filter(function (x) { return x.id !== openId; });
@@ -155,10 +195,23 @@
     $("date").value = p ? L.iso(birth(p)) : "";
     $("date").max = L.iso(today());
     $("sheet-title").textContent = id ? "Edit Birthday" : "New Birthday";
+    tagPick = p ? (p.tag || 0) : 0;
+    drawTags();
     showError("");
     drawPreview();
     $("sheet").hidden = false;
     setTimeout(function () { try { $("name").focus(); } catch (e) { /* ignore */ } }, 50);
+  }
+  function drawTags() {
+    var box = $("tags");
+    box.innerHTML = "";
+    TAGS.forEach(function (c, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "sw" + (i === tagPick ? " on" : ""); b.style.background = c;
+      b.setAttribute("aria-label", "Colour " + (i + 1));
+      b.addEventListener("click", function () { tagPick = i; drawTags(); });
+      box.appendChild(b);
+    });
   }
   function closeSheet() { $("sheet").hidden = true; editingId = null; }
   function showError(msg) { var e = $("error"); e.textContent = msg; e.hidden = !msg; }
@@ -182,10 +235,10 @@
     var id = editingId;
     if (id) {
       var p = byId(id);
-      p.name = name; p.y = dt.y; p.m = dt.m; p.d = dt.d;
+      p.name = name; p.y = dt.y; p.m = dt.m; p.d = dt.d; p.tag = tagPick;
     } else {
       id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      state.people.push({ id: id, name: name, y: dt.y, m: dt.m, d: dt.d });
+      state.people.push({ id: id, name: name, y: dt.y, m: dt.m, d: dt.d, tag: tagPick });
     }
     save(); closeSheet();
     if (openId) show(openId); else show(null);

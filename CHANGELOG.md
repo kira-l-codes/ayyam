@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 (2026-11-28)
+
+Android and web.
+
+- **A new look: a paper calendar.** Cream pages, dark ink, one tomato red, serif numbers. The next birthday is a big paper page with the month, a huge day number, the name and an "In N days" stamp. The rest of the list sits below it, grouped by month, each row a little calendar stub.
+- **Today screen.** On the day itself the page turns red, with paper confetti and a Send wishes button.
+- **Send wishes.** On Android it opens the share sheet with a ready message ("Happy birthday, Sam!"). On the web it shares or copies the message.
+- **Colour tags.** Pick one of five colours for each person when you add or edit. It shows as a coloured edge on the row and a dot on the detail page. Kept on the device only.
+- A clearer detail page: big age, a live countdown in tiles, days lived and the weekday born.
+- Everything else stays: reminders, widgets, updates, search, edit, the two-tap delete.
+
 ## 1.2.3 (2026-11-28)
 
 Android only.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fcf8fb">
+<meta name="theme-color" content="#f5eddd">
 <title>Ayyam</title>
 <meta name="description" content="Enter a date of birth and see the exact age, the weekday and a countdown to the next birthday.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -17,10 +17,11 @@
       <button class="icon-text" id="add" type="button" aria-label="Add birthday">+</button>
     </header>
     <div id="hero" class="empty" hidden></div>
+    <div id="next" class="next page" hidden></div>
     <div id="search-wrap" class="search-wrap" hidden>
       <input id="search" class="search" type="search" placeholder="Search" autocomplete="off" aria-label="Search by name">
     </div>
-    <h2 id="people-title" class="section"></h2>
+    <h2 id="people-title" class="section" hidden></h2>
     <ul id="list" class="group"></ul>
     <p id="footer" class="footnote"></p>
   </section>
@@ -46,10 +47,12 @@
       <li class="row field"><label for="name">Name</label><input id="name" name="name" type="text" maxlength="40" autocomplete="off" placeholder="Name"></li>
       <li class="row field"><label for="date">Date of birth</label><input id="date" name="date" type="date" min="1900-01-01"></li>
     </ul>
+    <div class="tagrow"><span>Colour</span><div id="tags"></div></div>
     <p id="preview" class="footnote left" aria-live="polite"></p>
     <p class="error" id="error" role="alert" hidden></p>
   </form>
 </div>
+<div id="toast" class="toast" role="status" hidden></div>
 <script src="logic.js"></script>
 <script src="app.js"></script>
 </body>

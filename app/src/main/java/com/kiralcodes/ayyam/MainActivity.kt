@@ -63,12 +63,12 @@ class MainActivity : ComponentActivity() {
                     Alarms.scheduleAll(appContext)
                     if (next.active) askForNotifications(force = true)
                 },
-                onSave = { id, name, y, m, d ->
+                onSave = { id, name, y, m, d, tag ->
                     if (id == null) {
                         val newId = "p" + System.currentTimeMillis().toString(36) + (1000..9999).random()
-                        update(AyyamData(data.people + Person(newId, name, y, m, d)))
+                        update(AyyamData(data.people + Person(newId, name, y, m, d, tag)))
                     } else {
-                        update(AyyamData(data.people.map { if (it.id == id) it.copy(name = name, y = y, m = m, d = d) else it }))
+                        update(AyyamData(data.people.map { if (it.id == id) it.copy(name = name, y = y, m = m, d = d, tag = tag) else it }))
                     }
                 },
                 onDelete = { id -> update(AyyamData(data.people.filter { it.id != id })) },

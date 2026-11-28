@@ -36,9 +36,9 @@ class ScreenshotTest {
     }
 
     private val people = listOf(
-        Person("a", "Sarah Jenkins", 1996, 12, 2),
-        Person("b", "David Chen", 1994, 12, 5),
-        Person("c", "Elena Rostova", 2001, 12, 17),
+        Person("a", "Sarah Jenkins", 1996, 12, 2, 1),
+        Person("b", "David Chen", 1994, 12, 5, 3),
+        Person("c", "Elena Rostova", 2001, 12, 17, 2),
         Person("d", "Marcus Vance", 1985, 1, 9),
         Person("e", "Liam O'Connor", 1991, 11, 28),
     )
@@ -48,13 +48,14 @@ class ScreenshotTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             AyyamScreen(
-                people = list, now = { clock }, onSave = { _, _, _, _, _ -> }, onDelete = {},
+                people = list, now = { clock }, onSave = { _, _, _, _, _, _ -> }, onDelete = {},
                 openIdForTest = open, editorOpenForTest = editor,
             )
         }
     }
 
     @Test fun list() { show(); shoot("01-list") }
+    @Test fun listNoToday() { show(people.take(4)); shoot("01b-list-upcoming") }
     @Test fun detail() { show(open = "a"); shoot("02-detail") }
     @Test fun birthdayToday() { show(open = "e"); shoot("03-detail-today") }
     @Test fun emptyState() { show(emptyList()); shoot("04-empty") }
@@ -62,7 +63,7 @@ class ScreenshotTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             AyyamScreen(
-                people = people, now = { clock }, onSave = { _, _, _, _, _ -> }, onDelete = {},
+                people = people, now = { clock }, onSave = { _, _, _, _, _, _ -> }, onDelete = {},
                 settingsOpenForTest = true,
             )
         }
@@ -80,7 +81,7 @@ class ScreenshotTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             AyyamScreen(
-                people = people, now = { clock }, onSave = { _, _, _, _, _ -> }, onDelete = {},
+                people = people, now = { clock }, onSave = { _, _, _, _, _, _ -> }, onDelete = {},
                 updates = state, currentVersion = "1.1.0", updatesOpenForTest = open,
             )
         }

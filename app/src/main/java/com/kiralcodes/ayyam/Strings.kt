@@ -27,6 +27,15 @@ object Strings {
     const val ok = "OK"
     const val delete = "Delete"
     const val deleteAgain = "Tap again to delete"
+    const val nextBirthday = "Next birthday"
+    const val sendWishes = "Send wishes"
+    const val matches = "Matches"
+    const val colour = "Colour"
+    fun turns(n: Int) = "Turns $n"
+    fun wishText(name: String) = if (name.isEmpty()) "Happy birthday! \uD83C\uDF82" else "Happy birthday, $name! \uD83C\uDF82"
+    fun monthLabel(next: LocalDate, today: LocalDate): String =
+        if (next.year == today.year && next.monthValue == today.monthValue) "This month"
+        else next.month.getDisplayName(TextStyle.FULL, locale) + (if (next.year != today.year) " ${next.year}" else "")
     const val today = "Today"
     const val tomorrow = "Tomorrow"
     const val eName = "Type a name."
