@@ -87,7 +87,7 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <View
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="#E4E2E4" />
@@ -144,7 +144,7 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <View
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="#E4E2E4" />
