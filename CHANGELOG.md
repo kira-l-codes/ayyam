@@ -4,9 +4,9 @@
 
 First version.
 
-- Age in years, months and days, countdown to the next birthday, weekday of the birthday and of the birth, days lived.
-- Saved people list on the device: add, edit, delete.
-- Arabic and English with right to left layout.
-- Birthday banner and confetti on the day.
-- Web app on GitHub Pages and a signed Android app.
+- List of people sorted by the next birthday, with search. "Today" marks a birthday on the day.
+- Detail screen: age in years, exact age in years, months and days, days lived, weekday born, next birthday (date, weekday, turning) and a live countdown.
+- Add, edit and delete on the device. Date picker for the date of birth.
+- English only, system fonts, one accent colour. Designed in Google Stitch.
+- Web app (GitHub Pages, manual deploy) and a signed Android app.
 - Shared date test vectors checked by both clients.
