@@ -61,6 +61,11 @@ object Strings {
     fun bornLine(birth: LocalDate, info: AyyamLogic.Info) = "Born ${weekdayName(info.weekdayBorn)}, ${longDate(birth)}"
     fun livedCount(info: AyyamLogic.Info) = "%,d days".format(Locale.US, info.daysLived)
     fun footer(n: Int) = "$n " + if (n == 1) "birthday saved" else "birthdays saved"
+    const val widgetLabel = "NEXT BIRTHDAY"
+    const val widgetEmptyTitle = "No birthdays yet"
+    const val widgetEmptyBody = "Open Ayyam to add one"
+    fun widgetSub(info: AyyamLogic.Info) = "${shortDate(info.next)} \u00B7 Turns ${info.turning}"
+
     fun preview(info: AyyamLogic.Info) = "${years(info.years)} old. Next birthday in ${days(info.daysUntil)}."
 
     fun problem(p: AyyamLogic.Problem) = when (p) {
@@ -68,4 +73,18 @@ object Strings {
         AyyamLogic.Problem.Future -> "That date is in the future."
         AyyamLogic.Problem.Old -> "Dates before 1900 are not supported."
     }
+}
+
+/** The words for notifications and widgets. */
+object NoticeStrings {
+    const val title = "Notifications"
+    const val reminders = "Birthday reminders"
+    const val onDay = "On the day"
+    const val dayBefore = "A day before"
+    const val time = "Time"
+    const val previews = "Previews"
+    const val footnote = "Reminders are scheduled on this device."
+    const val permissionOff = "Notifications are turned off for Ayyam in system settings."
+    fun onDaySub(time: String) = "Notify at $time"
+    fun dayBeforeSub(time: String) = "Notify at $time the day before"
 }

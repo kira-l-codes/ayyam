@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Ayyam</string>
+    <string name="widget_small_label">Next birthday</string>
+    <string name="widget_wide_label">Upcoming birthdays</string>
 </resources>

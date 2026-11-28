@@ -1,6 +1,9 @@
 package com.kiralcodes.ayyam
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -11,19 +14,42 @@ import androidx.compose.runtime.setValue
 import java.time.LocalDateTime
 
 class MainActivity : ComponentActivity() {
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    /** Android 13 and later: reminders need the user's yes. Asked at most once on its own; the toggle asks again. */
+    private fun askForNotifications(force: Boolean) {
+        if (Build.VERSION.SDK_INT < 33 || Notifier.canPost(this)) return
+        val prefs = getSharedPreferences("ayyam", MODE_PRIVATE)
+        if (!force && prefs.getBoolean("rem.asked", false)) return
+        prefs.edit().putBoolean("rem.asked", true).apply()
+        askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val appContext = applicationContext
+        Alarms.scheduleAll(appContext)
+        Widgets.updateAll(appContext)
         setContent {
             var data by remember { mutableStateOf(Store.load(appContext)) }
+            var settings by remember { mutableStateOf(ReminderStore.load(appContext)) }
             fun update(next: AyyamData) {
                 data = next
                 Store.save(appContext, next)
+                Widgets.updateAll(appContext)
+                if (settings.active) askForNotifications(force = false)
             }
             AyyamScreen(
                 people = data.people,
                 now = { LocalDateTime.now() },
+                settings = settings,
+                onSettings = { next ->
+                    settings = next
+                    ReminderStore.save(appContext, next)
+                    Alarms.scheduleAll(appContext)
+                    if (next.active) askForNotifications(force = true)
+                },
                 onSave = { id, name, y, m, d ->
                     if (id == null) {
                         val newId = "p" + System.currentTimeMillis().toString(36) + (1000..9999).random()

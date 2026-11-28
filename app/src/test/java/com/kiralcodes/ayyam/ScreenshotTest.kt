@@ -58,5 +58,16 @@ class ScreenshotTest {
     @Test fun detail() { show(open = "a"); shoot("02-detail") }
     @Test fun birthdayToday() { show(open = "e"); shoot("03-detail-today") }
     @Test fun emptyState() { show(emptyList()); shoot("04-empty") }
+    @Test fun notifications() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            AyyamScreen(
+                people = people, now = { clock }, onSave = { _, _, _, _, _ -> }, onDelete = {},
+                settingsOpenForTest = true,
+            )
+        }
+        shoot("06-notifications")
+    }
+
     @Test fun editor() { show(editor = true); shoot("05-editor") }
 }

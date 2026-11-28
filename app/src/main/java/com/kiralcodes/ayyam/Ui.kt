@@ -27,10 +27,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.rememberDatePickerState
@@ -77,8 +82,11 @@ fun AyyamScreen(
     now: () -> LocalDateTime,
     onSave: (id: String?, name: String, y: Int, m: Int, d: Int) -> Unit,
     onDelete: (String) -> Unit,
+    settings: ReminderSettings = ReminderSettings(),
+    onSettings: (ReminderSettings) -> Unit = {},
     openIdForTest: String? = null,
     editorOpenForTest: Boolean = false,
+    settingsOpenForTest: Boolean = false,
 ) {
     var tick by remember { mutableStateOf(now()) }
     LaunchedEffect(Unit) {
@@ -91,13 +99,21 @@ fun AyyamScreen(
     var openId by remember { mutableStateOf(openIdForTest) }
     var editor by remember { mutableStateOf(editorOpenForTest) }
     var editingId by remember { mutableStateOf<String?>(null) }
+    var settingsOpen by remember { mutableStateOf(settingsOpenForTest) }
     val opened = people.firstOrNull { it.id == openId }
 
-    BackHandler(enabled = editor || opened != null) { if (editor) editor = false else openId = null }
+    BackHandler(enabled = editor || opened != null || settingsOpen) {
+        if (editor) editor = false else if (opened != null) openId = null else settingsOpen = false
+    }
 
     Box(Modifier.fillMaxSize().background(Palette.Bg)) {
-        if (opened == null) {
-            ListScreen(people, today, onOpen = { openId = it }, onAdd = { editingId = null; editor = true })
+        if (settingsOpen && opened == null) {
+            NotificationsScreen(people, today, settings, onSettings, onBack = { settingsOpen = false })
+        } else if (opened == null) {
+            ListScreen(
+                people, today, Reminders.summary(settings),
+                onOpen = { openId = it }, onAdd = { editingId = null; editor = true }, onNotifications = { settingsOpen = true },
+            )
         } else {
             DetailScreen(
                 p = opened, today = today, now = tick,
@@ -118,7 +134,7 @@ fun AyyamScreen(
 }
 
 @Composable
-private fun ListScreen(people: List<Person>, today: LocalDate, onOpen: (String) -> Unit, onAdd: () -> Unit) {
+private fun ListScreen(people: List<Person>, today: LocalDate, reminderSummary: String, onOpen: (String) -> Unit, onAdd: () -> Unit, onNotifications: () -> Unit) {
     var query by remember { mutableStateOf("") }
     val sorted = remember(people, today) { AyyamLogic.sort(people, today) }
     val q = query.trim()
@@ -162,6 +178,19 @@ private fun ListScreen(people: List<Person>, today: LocalDate, onOpen: (String) 
                     shown.forEachIndexed { i, p ->
                         if (i > 0) Divider()
                         PersonRow(p, today) { onOpen(p.id) }
+                    }
+                }
+            }
+            item {
+                Spacer(Modifier.height(20.dp))
+                Group {
+                    Row(
+                        Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).clickable(onClick = onNotifications).padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(NoticeStrings.title, color = Palette.Text, fontSize = 17.sp)
+                        Text("$reminderSummary  \u203A", color = Palette.Muted, fontSize = 17.sp)
                     }
                 }
             }
@@ -362,6 +391,90 @@ private fun Editor(person: Person?, today: LocalDate, onCancel: () -> Unit, onSa
                     },
                     dismissButton = { TextButton(onClick = { picking = false }) { Text(Strings.cancel) } },
                 ) { DatePicker(state = state) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NotificationsScreen(
+    people: List<Person>, today: LocalDate, settings: ReminderSettings,
+    onSettings: (ReminderSettings) -> Unit, onBack: () -> Unit,
+) {
+    var timeOpen by remember { mutableStateOf(false) }
+    val time = Reminders.timeText(settings.hour, settings.minute)
+    val first = AyyamLogic.sort(people, today).firstOrNull()
+    val name = first?.name ?: "Sarah Jenkins"
+    val turning = first?.let { AyyamLogic.describe(it.birth, today).turning } ?: 28
+    val sub = settings.enabled
+
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 32.dp)) {
+        Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("\u2039 ${Strings.back}", color = Palette.Accent, fontSize = 17.sp, modifier = Modifier.defaultMinSize(minHeight = 44.dp).clickable(onClick = onBack).padding(vertical = 10.dp, horizontal = 4.dp))
+        }
+        Text(NoticeStrings.title, color = Palette.Text, fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp, modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 12.dp))
+        Group {
+            ToggleRow(NoticeStrings.reminders, null, settings.enabled, true) { onSettings(settings.copy(enabled = it)) }
+            Divider(); ToggleRow(NoticeStrings.onDay, NoticeStrings.onDaySub(time), settings.onDay, sub) { onSettings(settings.copy(onDay = it)) }
+            Divider(); ToggleRow(NoticeStrings.dayBefore, NoticeStrings.dayBeforeSub(time), settings.dayBefore, sub) { onSettings(settings.copy(dayBefore = it)) }
+            Divider()
+            Row(
+                Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).clickable(enabled = sub) { timeOpen = true }.padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(NoticeStrings.time, color = if (sub) Palette.Text else Palette.Muted, fontSize = 17.sp)
+                Text("$time  \u203A", color = Palette.Muted, fontSize = 17.sp)
+            }
+        }
+        Text(NoticeStrings.footnote, color = Palette.Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp))
+        Section(NoticeStrings.previews)
+        PreviewCard(Reminders.todayText(name, turning), "now")
+        Spacer(Modifier.height(10.dp))
+        PreviewCard(Reminders.tomorrowText(name, turning), time)
+    }
+    if (timeOpen) {
+        val state = rememberTimePickerState(settings.hour, settings.minute, false)
+        AlertDialog(
+            onDismissRequest = { timeOpen = false },
+            confirmButton = { TextButton(onClick = { onSettings(settings.copy(hour = state.hour, minute = state.minute)); timeOpen = false }) { Text(Strings.ok) } },
+            dismissButton = { TextButton(onClick = { timeOpen = false }) { Text(Strings.cancel) } },
+            text = { TimePicker(state) },
+        )
+    }
+}
+
+@Composable
+private fun ToggleRow(title: String, subtitle: String?, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = if (enabled) Palette.Text else Palette.Muted, fontSize = 17.sp)
+            if (subtitle != null) Text(subtitle, color = Palette.Muted, fontSize = 13.sp)
+        }
+        Switch(
+            checked = checked, onCheckedChange = onChange, enabled = enabled,
+            colors = SwitchDefaults.colors(checkedTrackColor = Palette.Accent, checkedThumbColor = Color.White),
+        )
+    }
+}
+
+@Composable
+private fun PreviewCard(text: String, stamp: String) {
+    Group {
+        Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(Palette.Accent), contentAlignment = Alignment.Center) {
+                Text("A", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Column(Modifier.weight(1f)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(Strings.title, color = Palette.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stamp, color = Palette.Muted, fontSize = 13.sp)
+                }
+                Text(text, color = Palette.Muted, fontSize = 15.sp)
             }
         }
     }
