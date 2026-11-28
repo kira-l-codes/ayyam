@@ -3,7 +3,7 @@
   "use strict";
   var L = window.AyyamLogic;
   var KEY = "ayyam.v1";
-  var PALETTE = ["#FF6B57", "#FFC93C", "#1FB5A8", "#FF8FB1", "#8FD16F", "#6FB4F5"];
+  var PALETTE = ["#E11D48", "#F59E0B", "#4A40E0", "#059669", "#DB2777", "#0284C7"];
 
   var STR = {
     en: {
@@ -15,7 +15,8 @@
       today: "Happy birthday!", todayCard: "Birthday today", bornOn: "Born on a", lived: "days lived", inDays: "in", tomorrow: "tomorrow",
       turns: "Turns", del: "Delete", sure: "Sure?", edit: "Edit",
       eName: "Type a name.", eInvalid: "That date does not exist.", eFuture: "That date is in the future.", eOld: "Dates before 1900 are not supported.", eEmpty: "Pick a date.",
-      exact: "to the day", unnamed: "Birthday"
+      exact: "to the day", unnamed: "Birthday",
+      search: "Search by name", monthTab: "This month", color: "Colour", noMatch: "Nobody matches.", left: "left", previewOld: "years old", previewNext: "next birthday in", livedShort: "Days lived", bornShort: "Born on"
     },
     ar: {
       brand: "أيام", lang: "English", people: "الأشخاص", add: "إضافة", addTitle: "أضف عيد ميلاد", editTitle: "تعديل عيد الميلاد",
@@ -26,13 +27,17 @@
       today: "كل عام وإنت بخير!", todayCard: "عيد الميلاد اليوم", bornOn: "الميلاد كان يوم", lived: "يوم من العمر", inDays: "بعد", tomorrow: "بكرا",
       turns: "رح يصير", del: "حذف", sure: "متأكد؟", edit: "تعديل",
       eName: "اكتب الاسم.", eInvalid: "هالتاريخ مش موجود.", eFuture: "هالتاريخ بالمستقبل.", eOld: "التواريخ قبل 1900 مش مدعومة.", eEmpty: "اختر تاريخ.",
-      exact: "بالضبط", unnamed: "عيد ميلاد"
+      exact: "بالضبط", unnamed: "عيد ميلاد",
+      search: "ابحث بالاسم", monthTab: "هالشهر", color: "اللون", noMatch: "ما في حدا بيطابق.", left: "باقي", previewOld: "سنة", previewNext: "العيد الجاي بعد", livedShort: "يوم من العمر", bornShort: "وُلد يوم"
     }
   };
 
   var state = { v: 1, people: [], selected: null, lang: null };
   var editingId = null;
   var armedId = null;
+  var query = "";
+  var monthOnly = false;
+  var chosenColor = PALETTE[0];
   var lastToday = "";
   var confettiFor = "";
 
@@ -95,24 +100,27 @@
       hero.className = "empty";
       hero.style.removeProperty("--tint");
       hero.innerHTML = '<div class="big" aria-hidden="true">?</div><h3>' + esc(t("emptyTitle")) + "</h3><p>" + esc(t("emptyBody")) +
-        '</p><button class="solid" id="empty-add" type="button" style="border:0;font:inherit;font-weight:800;font-size:17px;padding:14px 22px;border-radius:18px;background:var(--teal);color:#fff;cursor:pointer">' + esc(t("emptyBtn")) + "</button>";
+        '</p><button class="solid" id="empty-add" type="button">' + esc(t("emptyBtn")) + "</button>";
       $("empty-add").addEventListener("click", function () { openSheet(null); });
       return;
     }
     var td = today();
     var info = L.describe(person(p), td);
-    var circ = 2 * Math.PI * 100;
+    var R = 92;
+    var circ = 2 * Math.PI * R;
     var off = circ * (1 - info.progress);
-    var ang = info.progress * 2 * Math.PI;
-    var dx = 120 + 100 * Math.cos(ang), dy = 120 + 100 * Math.sin(ang);
+    var ang = info.progress * 2 * Math.PI - Math.PI / 2;
+    var dx = 120 + R * Math.cos(ang), dy = 120 + R * Math.sin(ang);
     hero.className = "hero";
     hero.style.setProperty("--tint", p.color);
     hero.innerHTML =
       '<span class="hero-name">' + esc(p.name) + "</span>" +
       '<div class="ring-wrap"><svg class="ring" viewBox="0 0 240 240" role="img" aria-label="' + info.years + " " + esc(unit(info.years, "year", "years")) + '">' +
-      '<circle class="track" cx="120" cy="120" r="100"/>' +
-      '<circle class="bar" id="bar" cx="120" cy="120" r="100" stroke-dasharray="' + circ.toFixed(2) + '" stroke-dashoffset="' + circ.toFixed(2) + '" data-target="' + off.toFixed(2) + '"/>' +
-      '<circle class="dot" id="dot" cx="' + dx.toFixed(2) + '" cy="' + dy.toFixed(2) + '" r="6"/></svg>' +
+      '<defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FEA619"/><stop offset=".6" stop-color="#E11D48"/><stop offset="1" stop-color="#4A40E0"/></linearGradient></defs>' +
+      '<circle class="dash spin" cx="120" cy="120" r="112"/>' +
+      '<circle class="track" cx="120" cy="120" r="' + R + '"/>' +
+      '<circle class="bar" id="bar" cx="120" cy="120" r="' + R + '" stroke-dasharray="' + circ.toFixed(2) + '" stroke-dashoffset="' + circ.toFixed(2) + '" data-target="' + off.toFixed(2) + '"/>' +
+      '<circle class="dot" id="dot" cx="' + dx.toFixed(2) + '" cy="' + dy.toFixed(2) + '" r="7"/></svg>' +
       '<div class="ring-center"><div class="age-num" id="age-num">' + info.years + '</div><div class="age-unit">' + esc(unit(info.years, "year", "years")) + "</div></div></div>" +
       '<div class="age-detail" id="age-detail">' + ageDetail(info) + "</div>" +
       '<div class="next">' +
@@ -120,8 +128,8 @@
       '<div class="next-title">' + esc(t("next")) + "</div>" +
       '<div class="next-date" id="next-date">' + esc(weekdayName(info.weekdayNext)) + (state.lang === "ar" ? "، " : ", ") + esc(longDate(info.next)) + " · " + esc(t("turning")) + " " + info.turning + "</div>" +
       '<div class="tiles" id="tiles"></div></div>' +
-      '<div class="chips"><span class="chip" id="chip-born">' + esc(t("bornOn")) + (state.lang === "ar" ? " " : " ") + esc(weekdayName(info.weekdayBorn)) + "</span>" +
-      '<span class="chip" id="chip-lived">' + num(info.daysLived) + " " + esc(t("lived")) + "</span></div>";
+      '<div class="chips"><div class="chip" id="chip-born"><small>' + esc(t("bornShort")) + "</small>" + esc(weekdayName(info.weekdayBorn)) + "</div>" +
+      '<div class="chip" id="chip-lived"><b>' + num(info.daysLived) + "</b><small>" + esc(t("livedShort")) + "</small></div></div>";
     tick();
     requestAnimationFrame(function () {
       var bar = $("bar");
@@ -154,15 +162,32 @@
     var td = today();
     ul.innerHTML = "";
     $("people-title").hidden = state.people.length === 0;
-    sorted().forEach(function (p) {
+    $("tools").hidden = state.people.length < 2;
+    $("search").placeholder = t("search");
+    $("month").textContent = t("monthTab");
+    $("month").setAttribute("aria-pressed", monthOnly ? "true" : "false");
+    var q = query.trim().toLowerCase();
+    var shown = sorted().filter(function (p) {
+      if (q && p.name.toLowerCase().indexOf(q) < 0) return false;
+      if (monthOnly) { var n = L.describe(person(p), td).next; if (n.m !== td.m || n.y !== td.y) return false; }
+      return true;
+    });
+    if (state.people.length && !shown.length) {
+      var none = document.createElement("li");
+      none.className = "card"; none.textContent = t("noMatch");
+      ul.appendChild(none);
+    }
+    shown.forEach(function (p) {
       var info = L.describe(person(p), td);
       var li = document.createElement("li");
       li.className = "card" + (p.id === state.selected ? " selected" : "") + (info.isToday ? " today" : "");
       li.style.setProperty("--tint", p.color);
       li.setAttribute("data-id", p.id);
       li.tabIndex = 0;
-      li.innerHTML = '<div class="card-age">' + info.years + '</div><div class="card-body"><div class="card-name">' + esc(p.name) + '</div><div class="card-sub">' + esc(dueText(info)) +
-        '</div></div><div class="card-btns"><button class="icon-btn" data-act="edit" type="button" aria-label="' + esc(t("edit")) + '">✎</button>' +
+      var initial = Array.from(p.name.trim())[0] || "?";
+      var badge = info.isToday ? t("todayCard") : (info.daysUntil === 1 ? t("tomorrow") : info.daysUntil + " " + unit(info.daysUntil, "day", "days") + " " + t("left"));
+      li.innerHTML = '<div class="avatar" aria-hidden="true">' + esc(initial.toUpperCase()) + '</div><div class="card-body"><div class="card-name">' + esc(p.name) + '</div><div class="card-sub">' + esc(t("turns") + " " + info.turning + " · " + weekdayName(info.weekdayNext)) +
+        '</div></div><span class="badge">' + esc(badge) + '</span><div class="card-btns"><button class="icon-btn" data-act="edit" type="button" aria-label="' + esc(t("edit")) + '">✎</button>' +
         '<button class="icon-btn' + (armedId === p.id ? " armed" : "") + '" data-act="del" type="button" aria-label="' + esc(t("del")) + '">' + (armedId === p.id ? esc(t("sure")) : "✕") + "</button></div>";
       li.addEventListener("click", function (ev) {
         var btn = ev.target.closest ? ev.target.closest("button") : null;
@@ -196,6 +221,7 @@
     $("add-label").textContent = t("add");
     $("name-label").textContent = t("name");
     $("date-label").textContent = t("date");
+    $("color-label").textContent = t("color");
     $("cancel").textContent = t("cancel");
     $("save").textContent = t("save");
     $("sheet-title").textContent = editingId ? t("editTitle") : t("addTitle");
@@ -214,10 +240,31 @@
     $("name").value = p ? p.name : "";
     $("date").value = p ? L.iso(person(p)) : "";
     $("date").max = L.iso(today());
+    chosenColor = p ? p.color : PALETTE[state.people.length % PALETTE.length];
+    drawSwatches(); drawPreview();
     showError("");
     $("sheet-title").textContent = id ? t("editTitle") : t("addTitle");
     $("sheet").hidden = false;
     setTimeout(function () { try { $("name").focus(); } catch (e) { /* ignore */ } }, 50);
+  }
+  function drawSwatches() {
+    var box = $("swatches");
+    box.innerHTML = "";
+    PALETTE.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "swatch"; b.style.setProperty("--c", c);
+      b.setAttribute("aria-label", c); b.setAttribute("aria-pressed", c === chosenColor ? "true" : "false");
+      b.addEventListener("click", function () { chosenColor = c; drawSwatches(); });
+      box.appendChild(b);
+    });
+  }
+  function drawPreview() {
+    var dt = L.parseIso($("date").value);
+    var el = $("preview");
+    if (!dt || L.check(dt, today())) { el.textContent = ""; el.hidden = true; return; }
+    var info = L.describe(dt, today());
+    el.hidden = false;
+    el.textContent = info.years + " " + t("previewOld") + " · " + t("previewNext") + " " + info.daysUntil + " " + unit(info.daysUntil, "day", "days");
   }
   function closeSheet() { $("sheet").hidden = true; editingId = null; }
   function showError(msg) { var e = $("error"); e.textContent = msg; e.hidden = !msg; }
@@ -233,11 +280,11 @@
     if (bad) { showError(t(bad === "invalid" ? "eInvalid" : bad === "future" ? "eFuture" : "eOld")); return; }
     if (editingId) {
       var p = byId(editingId);
-      p.name = name; p.y = dt.y; p.m = dt.m; p.d = dt.d;
+      p.name = name; p.y = dt.y; p.m = dt.m; p.d = dt.d; p.color = chosenColor;
       state.selected = p.id;
     } else {
       var id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      state.people.push({ id: id, name: name, y: dt.y, m: dt.m, d: dt.d, color: PALETTE[state.people.length % PALETTE.length] });
+      state.people.push({ id: id, name: name, y: dt.y, m: dt.m, d: dt.d, color: chosenColor });
       state.selected = id;
     }
     save(); closeSheet(); render();
@@ -249,7 +296,7 @@
     var ctx = cv.getContext && cv.getContext("2d");
     if (!ctx) return;
     cv.width = window.innerWidth; cv.height = window.innerHeight;
-    var cols = ["#FF6B57", "#FFC93C", "#1FB5A8", "#FF8FB1", "#2B2118"];
+    var cols = ["#E11D48", "#FEA619", "#4A40E0", "#059669", "#1C192C"];
     var bits = [];
     for (var i = 0; i < 110; i++) {
       bits.push({ x: cv.width / 2, y: cv.height * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 12 - 3, r: Math.random() * 6 + 3, a: Math.random() * 6, va: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length] });
@@ -273,8 +320,12 @@
     $("cancel").addEventListener("click", closeSheet);
     $("scrim").addEventListener("click", closeSheet);
     $("form").addEventListener("submit", submit);
+    $("date").addEventListener("input", drawPreview);
+    $("search").addEventListener("input", function () { query = $("search").value; renderList(); });
+    $("month").addEventListener("click", function () { monthOnly = !monthOnly; renderList(); });
     document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !$("sheet").hidden) closeSheet(); });
     render();
+    if (location.hash === "#add") openSheet(null);
     setInterval(tick, 1000);
   }
 

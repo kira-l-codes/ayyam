@@ -160,3 +160,30 @@ test("an age that is a whole number of years says so instead of '0 days'", async
   addPerson(w, "Sam", "2020-09-09");
   assert.match($(w, "age-detail").textContent, /to the day/);
 });
+
+test("search narrows the list and the month chip keeps only this month's birthdays", async () => {
+  const w = await open();
+  addPerson(w, "Maya", "1990-12-05");
+  addPerson(w, "Omar", "1990-03-01");
+  assert.equal($(w, "tools").hidden, false);
+  $(w, "search").value = "oma";
+  $(w, "search").dispatchEvent(new w.Event("input", { bubbles: true }));
+  assert.deepEqual([...w.document.querySelectorAll(".card-name")].map(n => n.textContent), ["Omar"]);
+  $(w, "search").value = "";
+  $(w, "search").dispatchEvent(new w.Event("input", { bubbles: true }));
+  $(w, "month").click(); // 28 Nov 2026: only December is next, so nobody is in November
+  assert.equal(w.document.querySelectorAll(".card-name").length, 0);
+  assert.match($(w, "list").textContent, /Nobody matches/);
+});
+
+test("the colour picked in the form is kept, and the preview shows age and days to go", async () => {
+  const w = await open();
+  $(w, "add").click();
+  $(w, "date").value = "2020-09-09";
+  $(w, "date").dispatchEvent(new w.Event("input", { bubbles: true }));
+  assert.match($(w, "preview").textContent, /6 years old/);
+  w.document.querySelectorAll(".swatch")[2].click();
+  $(w, "name").value = "Col";
+  $(w, "form").dispatchEvent(new w.Event("submit", { cancelable: true, bubbles: true }));
+  assert.equal(JSON.parse(w.localStorage.getItem("ayyam.v1")).people[0].color, "#4A40E0");
+});
