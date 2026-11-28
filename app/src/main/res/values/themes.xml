@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light and warm on purpose: the window colour is the cream the app paints on. -->
+    <!-- The window colour matches the app background (light grey), so there is no flash on start. -->
     <style name="Theme.Ayyam" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/cream</item>
         <item name="android:colorBackground">@color/cream</item>
