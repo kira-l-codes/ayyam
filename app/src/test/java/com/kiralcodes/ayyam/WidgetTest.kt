@@ -42,22 +42,28 @@ class WidgetTest {
 
     @Test fun smallShowsTheNearestBirthday() {
         val v = inflate(Widgets.small(context, people, today))
+        assertEquals("DEC", text(v, R.id.month))
+        assertEquals("2", text(v, R.id.day))
         assertEquals("Sarah Jenkins", text(v, R.id.name))
-        assertEquals("in 4 days", text(v, R.id.due))
-        assertEquals("2 Dec \u00B7 Turns 30", text(v, R.id.sub))
+        assertEquals("In 4 days \u00B7 Turns 30", text(v, R.id.sub))
+        assertEquals(View.VISIBLE, v.findViewById<View>(R.id.header).visibility)
     }
 
     @Test fun smallSaysTodayAndTomorrow() {
         val todayPeople = listOf(Person("a", "Liam", 1991, 11, 28))
-        assertEquals("Today", text(inflate(Widgets.small(context, todayPeople, today)), R.id.due))
+        val t = inflate(Widgets.small(context, todayPeople, today))
+        assertEquals("Today", text(t, R.id.day))
+        assertEquals("Turns 35", text(t, R.id.sub))
+        assertEquals(View.GONE, t.findViewById<View>(R.id.header).visibility)
         val tomorrowPeople = listOf(Person("a", "Liam", 1991, 11, 29))
-        assertEquals("Tomorrow", text(inflate(Widgets.small(context, tomorrowPeople, today)), R.id.due))
+        assertEquals("Tomorrow \u00B7 Turns 35", text(inflate(Widgets.small(context, tomorrowPeople, today)), R.id.sub))
     }
 
     @Test fun smallWhenEmpty() {
         val v = inflate(Widgets.small(context, emptyList(), today))
         assertEquals("No birthdays yet", text(v, R.id.name))
         assertEquals("Open Ayyam to add one", text(v, R.id.sub))
+        assertEquals(View.GONE, v.findViewById<View>(R.id.day).visibility)
     }
 
     @Test fun wideListsTheNearestThree() {
@@ -65,7 +71,10 @@ class WidgetTest {
         assertEquals("Sarah Jenkins", text(v, R.id.name1))
         assertEquals("David Chen", text(v, R.id.name2))
         assertEquals("Elena Rostova", text(v, R.id.name3))
-        assertEquals("in 7 days", text(v, R.id.due2))
+        assertEquals("DEC", text(v, R.id.mon2))
+        assertEquals("5", text(v, R.id.day2))
+        assertEquals("Turns 32", text(v, R.id.sub2))
+        assertEquals("In 7 days", text(v, R.id.due2))
         assertEquals(View.GONE, v.findViewById<View>(R.id.empty).visibility)
     }
 
@@ -90,7 +99,7 @@ class WidgetTest {
         v.layout(0, 0, w, h)
         val bitmap = Bitmap.createBitmap(w + pad * 2, h + pad * 2, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        canvas.drawColor(Color.parseColor("#DCE3EE"))
+        canvas.drawColor(Color.parseColor("#E4D9D4"))
         canvas.translate(pad.toFloat(), pad.toFloat())
         v.draw(canvas)
         FileOutputStream(File(output, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -99,9 +108,14 @@ class WidgetTest {
     @Test fun drawSmall() {
         draw("07-widget-small", inflate(Widgets.small(context, people, today)), 160, 160)
         draw("08-widget-small-today", inflate(Widgets.small(context, listOf(Person("e", "Liam O'Connor", 1991, 11, 28)), today)), 160, 160)
+        draw("08b-widget-small-empty", inflate(Widgets.small(context, emptyList(), today)), 160, 160)
     }
 
     @Test fun drawWide() {
-        draw("09-widget-wide", inflate(Widgets.wide(context, people, today)), 330, 160)
+        val tagged = people.mapIndexed { i, p -> p.copy(tag = listOf(0, 1, 2, 3)[i]) }
+        draw("09-widget-wide", inflate(Widgets.wide(context, tagged, today)), 330, 160)
+        val withToday = listOf(Person("t", "Liam O'Connor", 1991, 11, 28, 0)) + tagged.take(2)
+        draw("09b-widget-wide-today", inflate(Widgets.wide(context, AyyamLogic.sort(withToday, today), today)), 330, 160)
+        draw("09c-widget-wide-empty", inflate(Widgets.wide(context, emptyList(), today)), 330, 160)
     }
 }

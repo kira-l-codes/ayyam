@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (2026-11-28)
+
+Android only.
+
+- **Widgets match the new look.** The small widget is a mini paper calendar page: red month strip, a big serif day number, the name and "In 4 days · Turns 30". On the day itself it turns tomato red with "Today". The wide widget lists the next three birthdays as calendar stubs with the person's colour edge and an "In N days" pill. Both use the same cream, ink and red as the app, and tapping still opens Ayyam.
+
 ## 1.3.0 (2026-11-28)
 
 Android and web.

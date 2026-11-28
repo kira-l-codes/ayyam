@@ -73,6 +73,7 @@ object Strings {
     const val widgetLabel = "NEXT BIRTHDAY"
     const val widgetEmptyTitle = "No birthdays yet"
     const val widgetEmptyBody = "Open Ayyam to add one"
+    fun widgetDue(info: AyyamLogic.Info): String = due(info).replaceFirstChar { it.uppercase() }
     fun widgetSub(info: AyyamLogic.Info) = "${shortDate(info.next)} \u00B7 Turns ${info.turning}"
 
     fun preview(info: AyyamLogic.Info) = "${years(info.years)} old. Next birthday in ${days(info.daysUntil)}."

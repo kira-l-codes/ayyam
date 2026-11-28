@@ -14,10 +14,16 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.graphics.Color
+import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
+import androidx.compose.ui.graphics.toArgb
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.format.TextStyle
+import java.util.Locale
 
 private fun LocalDateTime.millis(): Long = atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
@@ -115,19 +121,49 @@ object Widgets {
         }
     }
 
+    private val ink = Color.parseColor("#1F1A17")
+    private val muted = Color.parseColor("#7A6E63")
+    private val onRed = Color.parseColor("#FFF4E0")
+    private val onRedSoft = Color.parseColor("#FFE0D6")
+
+    private fun month(info: AyyamLogic.Info) = info.next.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH).uppercase(Locale.ENGLISH)
+
     /** [sorted] is soonest first (see AyyamLogic.sort). */
     fun small(context: Context, sorted: List<Person>, today: LocalDate): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_small)
         val first = sorted.firstOrNull()
         if (first == null) {
+            views.setInt(R.id.root, "setBackgroundResource", R.drawable.widget_bg)
+            views.setViewVisibility(R.id.header, View.GONE)
+            views.setViewVisibility(R.id.day, View.GONE)
             views.setTextViewText(R.id.name, Strings.widgetEmptyTitle)
-            views.setTextViewText(R.id.due, "")
             views.setTextViewText(R.id.sub, Strings.widgetEmptyBody)
+            views.setTextColor(R.id.name, ink)
+            views.setTextColor(R.id.sub, muted)
         } else {
             val info = AyyamLogic.describe(first.birth, today)
             views.setTextViewText(R.id.name, first.name)
-            views.setTextViewText(R.id.due, Strings.due(info))
-            views.setTextViewText(R.id.sub, Strings.widgetSub(info))
+            views.setViewVisibility(R.id.day, View.VISIBLE)
+            if (info.isToday) {
+                views.setInt(R.id.root, "setBackgroundResource", R.drawable.widget_bg_today)
+                views.setViewVisibility(R.id.header, View.GONE)
+                views.setTextViewText(R.id.day, Strings.today)
+                views.setTextViewTextSize(R.id.day, TypedValue.COMPLEX_UNIT_SP, 34f)
+                views.setTextViewText(R.id.sub, "Turns ${info.turning}")
+                views.setTextColor(R.id.day, onRed)
+                views.setTextColor(R.id.name, onRed)
+                views.setTextColor(R.id.sub, onRedSoft)
+            } else {
+                views.setInt(R.id.root, "setBackgroundResource", R.drawable.widget_bg)
+                views.setViewVisibility(R.id.header, View.VISIBLE)
+                views.setTextViewText(R.id.month, month(info))
+                views.setTextViewText(R.id.day, info.next.dayOfMonth.toString())
+                views.setTextViewTextSize(R.id.day, TypedValue.COMPLEX_UNIT_SP, 38f)
+                views.setTextViewText(R.id.sub, Strings.widgetDue(info) + " \u00B7 Turns ${info.turning}")
+                views.setTextColor(R.id.day, ink)
+                views.setTextColor(R.id.name, ink)
+                views.setTextColor(R.id.sub, muted)
+            }
         }
         views.setOnClickPendingIntent(R.id.root, openApp(context))
         return views
@@ -136,23 +172,28 @@ object Widgets {
     fun wide(context: Context, sorted: List<Person>, today: LocalDate): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_wide)
         val rows = listOf(
-            Triple(R.id.row1, R.id.name1, Pair(R.id.sub1, R.id.due1)),
-            Triple(R.id.row2, R.id.name2, Pair(R.id.sub2, R.id.due2)),
-            Triple(R.id.row3, R.id.name3, Pair(R.id.sub3, R.id.due3)),
+            intArrayOf(R.id.row1, R.id.edge1, R.id.mon1, R.id.day1, R.id.name1, R.id.sub1, R.id.due1),
+            intArrayOf(R.id.row2, R.id.edge2, R.id.mon2, R.id.day2, R.id.name2, R.id.sub2, R.id.due2),
+            intArrayOf(R.id.row3, R.id.edge3, R.id.mon3, R.id.day3, R.id.name3, R.id.sub3, R.id.due3),
         )
-        rows.forEachIndexed { i, (row, name, ids) ->
+        rows.forEachIndexed { i, r ->
             val p = sorted.getOrNull(i)
             if (p == null) {
-                views.setViewVisibility(row, android.view.View.GONE)
+                views.setViewVisibility(r[0], View.GONE)
             } else {
                 val info = AyyamLogic.describe(p.birth, today)
-                views.setViewVisibility(row, android.view.View.VISIBLE)
-                views.setTextViewText(name, p.name)
-                views.setTextViewText(ids.first, Strings.widgetSub(info))
-                views.setTextViewText(ids.second, Strings.due(info))
+                views.setViewVisibility(r[0], View.VISIBLE)
+                views.setInt(r[1], "setBackgroundColor", Palette.tag(p.tag).toArgb())
+                views.setTextViewText(r[2], month(info))
+                views.setTextViewText(r[3], info.next.dayOfMonth.toString())
+                views.setTextViewText(r[4], p.name)
+                views.setTextViewText(r[5], "Turns ${info.turning}")
+                views.setTextViewText(r[6], Strings.widgetDue(info))
+                views.setInt(r[6], "setBackgroundResource", if (info.isToday) R.drawable.widget_pill_today else R.drawable.widget_pill)
+                views.setTextColor(r[6], if (info.isToday) onRed else ink)
             }
         }
-        views.setViewVisibility(R.id.empty, if (sorted.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE)
+        views.setViewVisibility(R.id.empty, if (sorted.isEmpty()) View.VISIBLE else View.GONE)
         views.setOnClickPendingIntent(R.id.root, openApp(context))
         return views
     }
