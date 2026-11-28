@@ -86,7 +86,7 @@ class VectorsTest {
     fun soonestBirthdayComesFirst() {
         val today = LocalDate.of(2026, 11, 28)
         val people = listOf(
-            Person("1", "B", 1990, 3, 1, 0), Person("2", "A", 1990, 12, 1, 0), Person("3", "C", 1990, 11, 28, 0),
+            Person("1", "B", 1990, 3, 1), Person("2", "A", 1990, 12, 1), Person("3", "C", 1990, 11, 28),
         )
         assertEquals(listOf("C", "A", "B"), AyyamLogic.sort(people, today).map { it.name })
     }

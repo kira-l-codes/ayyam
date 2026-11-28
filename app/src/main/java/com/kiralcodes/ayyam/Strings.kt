@@ -1,94 +1,71 @@
 package com.kiralcodes.ayyam
 
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 
-/** The words on screen, in the two languages the app speaks. Same wording as the web app. */
-class Strings(val lang: String) {
-    private val ar = lang == "ar"
-    val locale: Locale = if (ar) Locale.forLanguageTag("ar-LB-u-nu-latn") else Locale.UK
-    private fun p(en: String, arabic: String) = if (ar) arabic else en
+/** The words on screen. Same wording as the web app. */
+object Strings {
+    private val locale: Locale = Locale.UK
 
-    val brand = p("Ayyam", "أيام")
-    val switchLang = p("العربية", "English")
-    val people = p("People", "الأشخاص")
-    val add = p("Add", "إضافة")
-    val addTitle = p("Add a birthday", "أضف عيد ميلاد")
-    val editTitle = p("Edit birthday", "تعديل عيد الميلاد")
-    val name = p("Name", "الاسم")
-    val day = p("Day", "اليوم")
-    val month = p("Month", "الشهر")
-    val year = p("Year", "السنة")
-    val cancel = p("Cancel", "إلغاء")
-    val save = p("Save", "حفظ")
-    val emptyTitle = p("Whose birthday?", "عيد ميلاد مين؟")
-    val emptyBody = p(
-        "Add a date and Ayyam tells you the age and how long until the next one.",
-        "حط التاريخ وأيام بتخبرك شو العمر وقديش باقي للعيد الجاي.",
-    )
-    val emptyBtn = p("Add the first one", "أضف أول شخص")
-    val nextBirthday = p("Next birthday", "عيد الميلاد الجاي")
-    val happyBirthday = p("Happy birthday!", "كل عام وإنت بخير!")
-    val todayCard = p("Birthday today", "عيد الميلاد اليوم")
-    val exact = p("to the day", "بالضبط")
-    val sure = p("Sure?", "متأكد؟")
-    val delete = p("Delete", "حذف")
-    val edit = p("Edit", "تعديل")
-    val search = p("Search by name", "ابحث بالاسم")
-    val monthTab = p("This month", "هالشهر")
-    val colour = p("Colour", "اللون")
-    val noMatch = p("Nobody matches.", "ما في حدا بيطابق.")
-    val bornShort = p("Born on", "وُلد يوم")
-    val livedShort = p("Days lived", "يوم من العمر")
-    val previewOld = p("years old", "سنة")
-    val previewNext = p("next birthday in", "العيد الجاي بعد")
-    val left = p("left", "باقي")
-    val tomorrow = p("tomorrow", "بكرا")
-    val eName = p("Type a name.", "اكتب الاسم.")
-    val eEmpty = p("Enter day, month and year.", "اكتب اليوم والشهر والسنة.")
-    val eInvalid = p("That date does not exist.", "هالتاريخ مش موجود.")
-    val eFuture = p("That date is in the future.", "هالتاريخ بالمستقبل.")
-    val eOld = p("Dates before 1900 are not supported.", "التواريخ قبل 1900 مش مدعومة.")
+    const val title = "Ayyam"
+    const val back = "Birthdays"
+    const val add = "Add birthday"
+    const val edit = "Edit"
+    const val search = "Search"
+    const val noMatches = "No matches"
+    const val emptyTitle = "No birthdays yet"
+    const val emptyBody = "Add a date of birth to see the exact age and a countdown to the next birthday."
+    const val newTitle = "New Birthday"
+    const val editTitle = "Edit Birthday"
+    const val name = "Name"
+    const val dob = "Date of birth"
+    const val pick = "Select"
+    const val cancel = "Cancel"
+    const val save = "Save"
+    const val ok = "OK"
+    const val delete = "Delete"
+    const val deleteAgain = "Tap again to delete"
+    const val today = "Today"
+    const val tomorrow = "Tomorrow"
+    const val eName = "Type a name."
+    const val eDate = "Pick a date."
 
-    fun unitYear(n: Int) = if (ar) "سنة" else if (n == 1) "year" else "years"
-    fun unitMonth(n: Int) = if (ar) "شهر" else if (n == 1) "month" else "months"
-    fun unitDay(n: Long) = if (ar) "يوم" else if (n == 1L) "day" else "days"
-    val and = p("and", "و")
-    val countDays = p("days", "يوم")
-    val countHours = p("hours", "ساعة")
-    val countMin = p("min", "دقيقة")
-    val countSec = p("sec", "ثانية")
+    fun years(n: Int) = "$n " + if (n == 1) "year" else "years"
+    fun months(n: Int) = "$n " + if (n == 1) "month" else "months"
+    fun days(n: Long) = "$n " + if (n == 1L) "day" else "days"
 
     fun weekdayName(i: Int): String =
         // 0 = Sunday. java.time numbers Monday = 1 .. Sunday = 7.
-        java.time.DayOfWeek.of(if (i == 0) 7 else i).getDisplayName(TextStyle.FULL, locale)
+        DayOfWeek.of(if (i == 0) 7 else i).getDisplayName(TextStyle.FULL, locale)
 
-    fun longDate(d: LocalDate): String =
-        "${d.dayOfMonth} ${d.month.getDisplayName(TextStyle.FULL, locale)} ${d.year}"
+    fun shortDate(d: LocalDate) = "${d.dayOfMonth} ${d.month.getDisplayName(TextStyle.SHORT, locale)}"
+    fun longDate(d: LocalDate) = "${d.dayOfMonth} ${d.month.getDisplayName(TextStyle.FULL, locale)} ${d.year}"
 
-    fun nextLine(info: AyyamLogic.Info): String {
-        val sep = if (ar) "، " else ", "
-        val turning = p("turning", "رح يصير")
-        return weekdayName(info.weekdayNext) + sep + longDate(info.next) + " · " + turning + " " + info.turning
+    fun initials(name: String): String {
+        val parts = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (parts.isEmpty()) return "?"
+        val first = parts.first().codePointAt(0).let { String(Character.toChars(it)) }
+        val last = if (parts.size > 1) parts.last().codePointAt(0).let { String(Character.toChars(it)) } else ""
+        return (first + last).uppercase(locale)
     }
 
-    fun bornDay(info: AyyamLogic.Info) = weekdayName(info.weekdayBorn)
-    fun livedCount(info: AyyamLogic.Info) = "%,d".format(Locale.US, info.daysLived)
-    fun badge(info: AyyamLogic.Info): String =
-        if (info.isToday) todayCard else if (info.daysUntil == 1L) tomorrow else "${info.daysUntil} ${unitDay(info.daysUntil)} $left"
-    fun sub(info: AyyamLogic.Info) = p("Turns", "رح يصير") + " ${info.turning} · " + weekdayName(info.weekdayNext)
+    fun due(info: AyyamLogic.Info): String =
+        if (info.isToday) today else if (info.daysUntil == 1L) tomorrow else "in ${info.daysUntil} days"
 
-    fun due(info: AyyamLogic.Info): String {
-        if (info.isToday) return todayCard
-        val turns = p("Turns", "رح يصير")
-        if (info.daysUntil == 1L) return "$turns ${info.turning} " + p("tomorrow", "بكرا")
-        return "$turns ${info.turning} " + p("in", "بعد") + " ${info.daysUntil} " + unitDay(info.daysUntil)
-    }
+    fun rowSub(info: AyyamLogic.Info) =
+        "Turns ${info.turning} \u00B7 ${weekdayName(info.weekdayNext)}, ${shortDate(info.next)}"
+
+    fun exactAge(info: AyyamLogic.Info) = "${years(info.years)}, ${months(info.months)}, ${days(info.days.toLong())}"
+    fun bornLine(birth: LocalDate, info: AyyamLogic.Info) = "Born ${weekdayName(info.weekdayBorn)}, ${longDate(birth)}"
+    fun livedCount(info: AyyamLogic.Info) = "%,d days".format(Locale.US, info.daysLived)
+    fun footer(n: Int) = "$n " + if (n == 1) "birthday saved" else "birthdays saved"
+    fun preview(info: AyyamLogic.Info) = "${years(info.years)} old. Next birthday in ${days(info.daysUntil)}."
 
     fun problem(p: AyyamLogic.Problem) = when (p) {
-        AyyamLogic.Problem.Invalid -> eInvalid
-        AyyamLogic.Problem.Future -> eFuture
-        AyyamLogic.Problem.Old -> eOld
+        AyyamLogic.Problem.Invalid -> "That date does not exist."
+        AyyamLogic.Problem.Future -> "That date is in the future."
+        AyyamLogic.Problem.Old -> "Dates before 1900 are not supported."
     }
 }

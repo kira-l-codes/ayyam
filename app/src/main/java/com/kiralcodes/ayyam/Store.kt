@@ -11,40 +11,26 @@ data class Person(
     val y: Int,
     val m: Int,
     val d: Int,
-    val color: Int,
 ) {
     val birth: LocalDate get() = LocalDate.of(y, m, d)
 }
 
 /** What the app keeps on the phone. Same shape as the web app's storage. */
-data class AyyamData(
-    val people: List<Person> = emptyList(),
-    val selected: String? = null,
-    val lang: String? = null,
-)
+data class AyyamData(val people: List<Person> = emptyList())
 
 object Store {
     private const val PREFS = "ayyam"
     private const val KEY = "state"
 
-    /** Same six colours as the web app (the Stitch design palette). */
-    val palette = listOf(0xFFE11D48.toInt(), 0xFFF59E0B.toInt(), 0xFF4A40E0.toInt(), 0xFF059669.toInt(), 0xFFDB2777.toInt(), 0xFF0284C7.toInt())
-
     fun encode(data: AyyamData): String {
         val people = JSONArray()
         data.people.forEach { p ->
-            people.put(
-                JSONObject().put("id", p.id).put("name", p.name).put("y", p.y).put("m", p.m).put("d", p.d)
-                    .put("color", "#%06X".format(p.color and 0xFFFFFF)),
-            )
+            people.put(JSONObject().put("id", p.id).put("name", p.name).put("y", p.y).put("m", p.m).put("d", p.d))
         }
-        val out = JSONObject().put("v", 1).put("people", people)
-        out.put("selected", data.selected ?: JSONObject.NULL)
-        out.put("lang", data.lang ?: JSONObject.NULL)
-        return out.toString()
+        return JSONObject().put("v", 2).put("people", people).toString()
     }
 
-    /** Returns null when the text cannot be read at all. Entries with impossible dates are dropped. */
+    /** Returns null when the text cannot be read at all. Entries with impossible dates are dropped; extra fields from older versions are ignored. */
     fun decode(text: String?): AyyamData? {
         if (text.isNullOrBlank()) return AyyamData()
         return try {
@@ -60,19 +46,13 @@ object Store {
                 val d = o.optInt("d", -1)
                 if (id.isEmpty() || !o.has("name")) continue
                 if (AyyamLogic.check(y, m, d, LocalDate.of(9999, 12, 31)) != null) continue
-                val color = parseColor(o.optString("color", ""))
-                people.add(Person(id, name, y, m, d, color))
+                people.add(Person(id, name, y, m, d))
             }
-            val lang = root.optString("lang", "").takeIf { it == "ar" || it == "en" }
-            val selected = root.optString("selected", "").takeIf { it.isNotEmpty() && it != "null" }
-            AyyamData(people, selected, lang)
+            AyyamData(people)
         } catch (e: Exception) {
             null
         }
     }
-
-    private fun parseColor(s: String): Int =
-        if (Regex("#[0-9A-Fa-f]{6}").matches(s)) (0xFF000000 or s.substring(1).toLong(16)).toInt() else palette[0]
 
     fun load(context: Context): AyyamData {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
