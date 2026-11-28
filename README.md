@@ -13,7 +13,7 @@ device, sorted by who is next. A plain, native-looking app: system fonts, one bl
 - A detail screen: age in years, then exact age (years, months, days), days lived, the weekday born, the next birthday (date, weekday, turning) and a live countdown in days, hours, minutes and seconds.
 - Add and edit with a date picker (the browser's on the web, Material on Android). Delete asks twice.
 - Android only: birthday reminders (on the day and a day before, at a time you choose) and two home screen widgets (nearest birthday, nearest three).
-- Android only: update from inside the app. The app asks GitHub once a day (switch in Updates) whether a newer release exists and installs it after the user confirms.
+- Android only: update from inside the app. The app asks GitHub each time it opens, at most every 3 minutes (switch in Updates), whether a newer release exists and installs it after the user confirms.
 - English only. Everything stays on the device. No account, no analytics. The only network request is the update check and download from this repository's releases (Android).
 
 The look comes from Google Stitch (project "Ayyam Birthday Tracker"): grouped lists, large title, one accent colour (#0058bc).

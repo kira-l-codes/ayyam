@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2 (2026-11-28)
+
+Android only.
+
+- **Updates show up when you open the app.** The check now runs every time the app opens (or you come back to it), not once a day, so the "Version X is available" card appears on its own. It waits at least 3 minutes between checks so reopening quickly does not ask GitHub again, and it says nothing if the network is down. The "Check for updates automatically" switch still turns it off.
+
 ## 1.2.1 (2026-11-28)
 
 Android only.

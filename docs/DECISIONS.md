@@ -89,7 +89,7 @@ Android cannot install an app silently, so the app downloads the APK and opens t
 screen; the user taps Install once. The first time, Android also asks to allow "Install unknown apps"
 for Ayyam. The app never installs anything without that tap.
 
-The check is one request to the GitHub API for the latest release, at most once a day on app start,
+The check is one request to the GitHub API for the latest release, on every app open (and when you come back to it), at most once every 3 minutes,
 on by default with a switch. It is the app's only network use, so the README no longer says "no
 network calls". GitHub sees the phone's IP address, nothing else is sent.
 
@@ -100,3 +100,6 @@ Alternatives rejected: PackageInstaller sessions (more code, still needs the use
 normal app), a Play Store listing (not wanted), a self-hosted update server (another thing to run).
 
 Versions up to 1.1.0 have no updater, so 1.2.0 is installed by hand once.
+
+## Update check on every open (decided 2026-11-28)
+The owner opened the app after a release and saw nothing until he pressed Check now, because the check ran once a day. It now runs each time the app opens or comes to the front, with a 3 minute gap so quick reopening does not repeat the request. GitHub allows 60 unauthenticated requests an hour per address, far above this. A network failure shows nothing. The switch in Updates still turns it off.
