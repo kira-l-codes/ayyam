@@ -1,8 +1,12 @@
 name: web
 
 # The web build is plain HTML, so the only job here is handing `web/` to Pages once the tests pass.
-# Manual only while the repo is private and Pages is off. Restore the push trigger when Pages goes live.
 on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:

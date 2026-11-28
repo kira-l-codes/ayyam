@@ -4,7 +4,7 @@ Enter a birthday. Ayyam shows the age in years, months and days, a live countdow
 birthday, the weekday it falls on, and how many days that person has lived. People are saved on the
 device, sorted by who is next. A plain, native-looking app: system fonts, one blue accent.
 
-- **Web:** GitHub Pages, switched on when the project goes public (the deploy workflow is manual until then)
+- **Web:** https://kira-l-codes.github.io/ayyam/
 - **Android:** download `app-release.apk` from the latest [release](https://github.com/kira-l-codes/ayyam/releases/latest)
 
 ## What it does
@@ -45,4 +45,4 @@ is signed with the same key.
 
 ## Single branch
 
-Only `main`. Tests run on every push. Publishing the web app to Pages is a manual run of the `web` workflow for now.
+Only `main`. Tests run on every push. A push to `main` that changes `web/` publishes the web app to GitHub Pages.

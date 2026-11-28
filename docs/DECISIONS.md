@@ -79,3 +79,7 @@ changes. `updatePeriodMillis` is 0, so the system does no extra updates.
 
 ## Reminders are Android only
 The web app would need a server or an open tab to remind anyone, and it has neither.
+
+## Public repository (2026-11-28)
+The repository is public. Test data uses made-up people and dates only, and no keys or personal data are
+in the code or the history. Pages publishes the web app on every push that touches `web/`.
