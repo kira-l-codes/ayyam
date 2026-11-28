@@ -31,8 +31,8 @@ android {
         applicationId = "com.kiralcodes.ayyam"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.3.1"
+        versionCode = 9
+        versionName = "1.3.2"
     }
 
     if (!keystoreProperties.isEmpty) {

@@ -8,8 +8,10 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.RemoteViews
 import android.widget.TextView
+import android.widget.ViewFlipper
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -40,8 +42,32 @@ class WidgetTest {
 
     private fun text(root: View, id: Int) = root.findViewById<TextView>(id).text.toString()
 
-    @Test fun smallShowsTheNearestBirthday() {
+    @Test fun smallFlipsThroughTheNextThree() {
         val v = inflate(Widgets.small(context, people, today))
+        val flipper = v.findViewById<ViewFlipper>(R.id.flipper)
+        assertEquals(3, flipper.childCount)
+        assertEquals(listOf("Sarah Jenkins", "David Chen", "Elena Rostova"), (0 until 3).map { text(flipper.getChildAt(it), R.id.name) })
+        assertEquals(listOf("2", "5", "17"), (0 until 3).map { text(flipper.getChildAt(it), R.id.day) })
+        assertTrue(flipper.isAutoStart)
+        assertEquals(6000, flipper.flipInterval)
+    }
+
+    @Test fun smallStaysOnTodayAndDoesNotFlip() {
+        val list = listOf(Person("a", "Liam", 1991, 11, 28), Person("b", "Noor", 1990, 12, 1), Person("c", "Sam", 1990, 12, 2))
+        val v = inflate(Widgets.small(context, AyyamLogic.sort(list, today), today))
+        assertEquals(null, v.findViewById<View>(R.id.flipper))
+        assertEquals("Today", text(v, R.id.day))
+        assertEquals("Liam", text(v, R.id.name))
+    }
+
+    @Test fun smallWithOneBirthdayIsASinglePage() {
+        val v = inflate(Widgets.small(context, people.take(1), today))
+        assertEquals(null, v.findViewById<View>(R.id.flipper))
+        assertEquals("Sarah Jenkins", text(v, R.id.name))
+    }
+
+    @Test fun smallShowsTheNearestBirthday() {
+        val v = inflate(Widgets.small(context, people.take(1), today))
         assertEquals("DEC", text(v, R.id.month))
         assertEquals("2", text(v, R.id.day))
         assertEquals("Sarah Jenkins", text(v, R.id.name))
@@ -81,10 +107,12 @@ class WidgetTest {
     @Test fun wideHidesMissingRows() {
         val v = inflate(Widgets.wide(context, people.take(1), today))
         assertEquals(View.VISIBLE, v.findViewById<View>(R.id.row1).visibility)
-        assertEquals(View.GONE, v.findViewById<View>(R.id.row2).visibility)
-        assertEquals(View.GONE, v.findViewById<View>(R.id.row3).visibility)
+        // Missing rows keep their space, so the rows that are there stay the same size and close together.
+        assertEquals(View.INVISIBLE, v.findViewById<View>(R.id.row2).visibility)
+        assertEquals(View.INVISIBLE, v.findViewById<View>(R.id.row3).visibility)
         val empty = inflate(Widgets.wide(context, emptyList(), today))
         assertEquals(View.VISIBLE, empty.findViewById<View>(R.id.empty).visibility)
+        assertEquals(View.GONE, empty.findViewById<View>(R.id.row1).visibility)
     }
 
     private val output: File
@@ -106,7 +134,12 @@ class WidgetTest {
     }
 
     @Test fun drawSmall() {
-        draw("07-widget-small", inflate(Widgets.small(context, people, today)), 160, 160)
+        // The flipper shows one page at a time, so draw each of its three pages as the widget looks between flips.
+        for (i in 0 until 3) {
+            val v = inflate(Widgets.small(context, people, today))
+            v.findViewById<ViewFlipper>(R.id.flipper).displayedChild = i
+            draw("07-widget-small-page${i + 1}", v, 160, 160)
+        }
         draw("08-widget-small-today", inflate(Widgets.small(context, listOf(Person("e", "Liam O'Connor", 1991, 11, 28)), today)), 160, 160)
         draw("08b-widget-small-empty", inflate(Widgets.small(context, emptyList(), today)), 160, 160)
     }
@@ -115,6 +148,7 @@ class WidgetTest {
         val tagged = people.mapIndexed { i, p -> p.copy(tag = listOf(0, 1, 2, 3)[i]) }
         draw("09-widget-wide", inflate(Widgets.wide(context, tagged, today)), 330, 160)
         val withToday = listOf(Person("t", "Liam O'Connor", 1991, 11, 28, 0)) + tagged.take(2)
+        draw("09a-widget-wide-two", inflate(Widgets.wide(context, tagged.take(2), today)), 330, 160)
         draw("09b-widget-wide-today", inflate(Widgets.wide(context, AyyamLogic.sort(withToday, today), today)), 330, 160)
         draw("09c-widget-wide-empty", inflate(Widgets.wide(context, emptyList(), today)), 330, 160)
     }

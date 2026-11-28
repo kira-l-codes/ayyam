@@ -36,6 +36,10 @@
         </provider>
 
         <receiver
+            android:name=".FlipReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".ReminderReceiver"
             android:exported="true">
             <intent-filter>

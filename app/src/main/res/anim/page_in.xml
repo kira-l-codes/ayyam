@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The next page drops down from the top edge once the old one is gone. -->
+<scale xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="240"
+    android:fillBefore="true"
+    android:fromXScale="1"
+    android:fromYScale="0"
+    android:interpolator="@android:anim/decelerate_interpolator"
+    android:pivotX="50%"
+    android:pivotY="0%"
+    android:startOffset="240"
+    android:toXScale="1"
+    android:toYScale="1" />

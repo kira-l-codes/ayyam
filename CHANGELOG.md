@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.2 (2026-11-28)
+
+Android only.
+
+- **The small widget turns pages.** It flips by itself between your next three birthdays, like turning a calendar page, every few seconds while the home screen is on. Tap it to turn to the next one now. On a birthday it stays on the red Today page. With only one birthday saved it is a single page and a tap opens Ayyam.
+- **Wide widget spacing.** With one or two birthdays the rows no longer stretch apart; they sit the same distance as when there are three.
+
 ## 1.3.1 (2026-11-28)
 
 Android only.

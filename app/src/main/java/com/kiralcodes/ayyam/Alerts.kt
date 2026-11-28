@@ -31,6 +31,7 @@ private fun LocalDateTime.millis(): Long = atZone(ZoneId.systemDefault()).toInst
 object Alarms {
     const val ACTION_NOTIFY = "com.kiralcodes.ayyam.NOTIFY"
     const val ACTION_WIDGETS = "com.kiralcodes.ayyam.WIDGETS"
+    const val ACTION_FLIP = "com.kiralcodes.ayyam.FLIP"
 
     private fun intent(context: Context, action: String, code: Int): PendingIntent =
         PendingIntent.getBroadcast(
@@ -88,6 +89,13 @@ object Notifier {
     }
 }
 
+/** A tap on the small widget: turn to the next page. Nothing else, so it stays cheap. */
+class FlipReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Alarms.ACTION_FLIP) Widgets.flipNow(context)
+    }
+}
+
 class SmallWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         Widgets.updateAll(context)
@@ -128,11 +136,10 @@ object Widgets {
 
     private fun month(info: AyyamLogic.Info) = info.next.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH).uppercase(Locale.ENGLISH)
 
-    /** [sorted] is soonest first (see AyyamLogic.sort). */
-    fun small(context: Context, sorted: List<Person>, today: LocalDate): RemoteViews {
+    /** One page of the small widget: a mini calendar page for [person], or the empty note when it is null. */
+    fun smallPage(context: Context, person: Person?, today: LocalDate): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_small)
-        val first = sorted.firstOrNull()
-        if (first == null) {
+        if (person == null) {
             views.setInt(R.id.root, "setBackgroundResource", R.drawable.widget_bg)
             views.setViewVisibility(R.id.header, View.GONE)
             views.setViewVisibility(R.id.day, View.GONE)
@@ -141,8 +148,8 @@ object Widgets {
             views.setTextColor(R.id.name, ink)
             views.setTextColor(R.id.sub, muted)
         } else {
-            val info = AyyamLogic.describe(first.birth, today)
-            views.setTextViewText(R.id.name, first.name)
+            val info = AyyamLogic.describe(person.birth, today)
+            views.setTextViewText(R.id.name, person.name)
             views.setViewVisibility(R.id.day, View.VISIBLE)
             if (info.isToday) {
                 views.setInt(R.id.root, "setBackgroundResource", R.drawable.widget_bg_today)
@@ -165,8 +172,45 @@ object Widgets {
                 views.setTextColor(R.id.sub, muted)
             }
         }
-        views.setOnClickPendingIntent(R.id.root, openApp(context))
         return views
+    }
+
+    /** Whose pages the small widget flips through: everyone whose birthday is today if anyone, otherwise the next three. */
+    fun smallPeople(sorted: List<Person>, today: LocalDate): List<Person> {
+        val todays = sorted.filter { AyyamLogic.describe(it.birth, today).isToday }
+        return if (todays.isNotEmpty()) todays.take(3) else sorted.take(3)
+    }
+
+    /**
+     * [sorted] is soonest first (see AyyamLogic.sort). With one page it is just that page and a tap opens the app.
+     * With more it is a ViewFlipper that turns a page every few seconds while the home screen is on, and a tap turns one now.
+     */
+    fun small(context: Context, sorted: List<Person>, today: LocalDate): RemoteViews {
+        val people = smallPeople(sorted, today)
+        if (people.size < 2) {
+            val views = smallPage(context, people.firstOrNull(), today)
+            views.setOnClickPendingIntent(R.id.root, openApp(context))
+            return views
+        }
+        val views = RemoteViews(context.packageName, R.layout.widget_small_flip)
+        for (person in people) views.addView(R.id.flipper, smallPage(context, person, today))
+        views.setOnClickPendingIntent(R.id.flip_root, flipIntent(context))
+        return views
+    }
+
+    private fun flipIntent(context: Context): PendingIntent =
+        PendingIntent.getBroadcast(
+            context, 3, Intent(context, FlipReceiver::class.java).setAction(Alarms.ACTION_FLIP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    /** Turns the small widget to its next page right now, without rebuilding it. */
+    fun flipNow(context: Context) {
+        val manager = AppWidgetManager.getInstance(context)
+        val ids = manager.getAppWidgetIds(ComponentName(context, SmallWidget::class.java))
+        val views = RemoteViews(context.packageName, R.layout.widget_small_flip)
+        views.showNext(R.id.flipper)
+        manager.partiallyUpdateAppWidget(ids, views)
     }
 
     fun wide(context: Context, sorted: List<Person>, today: LocalDate): RemoteViews {
@@ -179,7 +223,8 @@ object Widgets {
         rows.forEachIndexed { i, r ->
             val p = sorted.getOrNull(i)
             if (p == null) {
-                views.setViewVisibility(r[0], View.GONE)
+                // Keep the row's space unless the list is empty, so two people sit close together like three do.
+                views.setViewVisibility(r[0], if (sorted.isEmpty()) View.GONE else View.INVISIBLE)
             } else {
                 val info = AyyamLogic.describe(p.birth, today)
                 views.setViewVisibility(r[0], View.VISIBLE)
