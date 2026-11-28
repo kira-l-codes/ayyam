@@ -1,60 +1,55 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FDF8FF">
-<title>Ayyam · أيام</title>
-<meta name="description" content="Enter a birthday and see the age, the countdown and the weekday. أدخل تاريخ ميلاد وشوف العمر والعد التنازلي.">
+<meta name="theme-color" content="#fcf8fb">
+<title>Ayyam</title>
+<meta name="description" content="Enter a date of birth and see the exact age, the weekday and a countdown to the next birthday.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="glow" aria-hidden="true"></div>
-<main class="app">
-  <header class="top">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">أ</span><span class="brand-name" id="brand">Ayyam</span></div>
-    <button class="lang" id="lang" type="button"></button>
-  </header>
-
-  <section id="hero" class="hero" aria-live="polite"></section>
-
-  <section class="people">
-    <h2 id="people-title"></h2>
-    <div class="tools" id="tools" hidden>
-      <input class="search" id="search" type="search" autocomplete="off">
-      <button class="tab" id="month" type="button" aria-pressed="false"></button>
+<div class="app">
+  <section id="list-view" class="view">
+    <header class="bar large">
+      <h1>Ayyam</h1>
+      <button class="icon-text" id="add" type="button" aria-label="Add birthday">+</button>
+    </header>
+    <div id="hero" class="empty" hidden></div>
+    <div id="search-wrap" class="search-wrap" hidden>
+      <input id="search" class="search" type="search" placeholder="Search" autocomplete="off" aria-label="Search by name">
     </div>
-    <ul id="list" class="list"></ul>
+    <h2 id="people-title" class="section"></h2>
+    <ul id="list" class="group"></ul>
+    <p id="footer" class="footnote"></p>
   </section>
-</main>
 
-<button class="fab" id="add" type="button"><span aria-hidden="true">+</span><b id="add-label"></b></button>
+  <section id="detail-view" class="view" hidden>
+    <header class="bar">
+      <button class="text-btn" id="back" type="button">&#8249; Birthdays</button>
+      <button class="text-btn" id="edit" type="button">Edit</button>
+    </header>
+    <div id="detail"></div>
+  </section>
+</div>
 
 <div class="sheet-wrap" id="sheet" hidden>
   <div class="scrim" id="scrim"></div>
   <form class="sheet" id="form" novalidate role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-    <h3 id="sheet-title"></h3>
-    <label class="field"><span id="name-label"></span>
-      <input id="name" name="name" type="text" maxlength="40" autocomplete="off">
-    </label>
-    <label class="field"><span id="date-label"></span>
-      <input id="date" name="date" type="date" min="1900-01-01">
-    </label>
-    <div class="preview" id="preview" aria-live="polite"></div>
-    <span class="swatch-title" id="color-label"></span>
-    <div class="swatches" id="swatches"></div>
+    <header class="sheet-bar">
+      <button type="button" class="text-btn" id="cancel">Cancel</button>
+      <h3 id="sheet-title"></h3>
+      <button type="submit" class="text-btn strong" id="save">Save</button>
+    </header>
+    <ul class="group form-group">
+      <li class="row field"><label for="name">Name</label><input id="name" name="name" type="text" maxlength="40" autocomplete="off" placeholder="Name"></li>
+      <li class="row field"><label for="date">Date of birth</label><input id="date" name="date" type="date" min="1900-01-01"></li>
+    </ul>
+    <p id="preview" class="footnote left" aria-live="polite"></p>
     <p class="error" id="error" role="alert" hidden></p>
-    <div class="actions">
-      <button type="button" class="ghost" id="cancel"></button>
-      <button type="submit" class="solid" id="save"></button>
-    </div>
   </form>
 </div>
-
-<canvas id="confetti" aria-hidden="true"></canvas>
 <script src="logic.js"></script>
 <script src="app.js"></script>
 </body>
