@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 (2026-11-28)
+
+Android only.
+
+- No visible change. This release exists to try the in-app updater end to end: 1.2.0 finds it, downloads it and installs it over itself.
+
 ## 1.2.0 (2026-11-28)
 
 Android only. The web app is updated by reloading the page.
