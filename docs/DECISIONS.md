@@ -51,3 +51,31 @@ repository secrets and backed up by email. It is not in the repo.
 
 ## Web is not checked on a real phone yet
 Layout was checked in a headless browser at phone size. Confetti timing and touch feel need a real device.
+
+## Reminders use AlarmManager, not WorkManager
+One daily inexact alarm (`setAndAllowWhileIdle`) at the chosen time, re-armed each time it fires and
+after boot, app update, a clock or time-zone change, and any change in the app. Inexact means it can
+be a few minutes late, which is fine for a birthday, and it needs no special permission. WorkManager
+would add a dependency for the same result. Alternative: exact alarms, rejected because Android 14
+asks the user to grant them.
+
+## The notice is chosen on the day
+The alarm only wakes the app. What to say is decided from the list and today's date at that moment,
+so an edit made after the alarm was set cannot produce a stale message. The same rules run in
+`Reminders.notices` and are unit tested.
+
+## Notification permission
+Android 13 and later needs the user's yes. The app asks once after the first save, and again when the
+user turns reminders on. If it is refused, the Notifications screen still works but nothing is shown.
+
+## Widgets use plain RemoteViews, not Glance
+Two small layouts and no new dependency. Glance is more code and another library to keep current for
+a card with four lines of text. RemoteViews also cannot inflate a plain `View`, so spacers and
+dividers are `FrameLayout`.
+
+## Widgets refresh once a day
+A second alarm just after midnight moves "in 2 days" to "Tomorrow". They also refresh when the list
+changes. `updatePeriodMillis` is 0, so the system does no extra updates.
+
+## Reminders are Android only
+The web app would need a server or an open tab to remind anyone, and it has neither.

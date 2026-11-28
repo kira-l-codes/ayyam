@@ -12,6 +12,7 @@ device, sorted by who is next. A plain, native-looking app: system fonts, one bl
 - A list of people sorted by the next birthday, with search. Each row shows the age they turn and "in N days", or "Today".
 - A detail screen: age in years, then exact age (years, months, days), days lived, the weekday born, the next birthday (date, weekday, turning) and a live countdown in days, hours, minutes and seconds.
 - Add and edit with a date picker (the browser's on the web, Material on Android). Delete asks twice.
+- Android only: birthday reminders (on the day and a day before, at a time you choose) and two home screen widgets (nearest birthday, nearest three).
 - English only. Everything stays on the device. No account, no network calls, no analytics.
 
 The look comes from Google Stitch (project "Ayyam Birthday Tracker"): grouped lists, large title, one accent colour (#0058bc).
