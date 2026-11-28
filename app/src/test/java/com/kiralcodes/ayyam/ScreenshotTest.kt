@@ -69,5 +69,29 @@ class ScreenshotTest {
         shoot("06-notifications")
     }
 
+    private val offer = ReleaseInfo(
+        "1.2.0",
+        "- Update from inside the app: no more trips to GitHub\n- A banner on the list when a new version is out\n- A new Updates screen with a switch for automatic checks",
+        "https://github.com/kira-l-codes/ayyam/releases/download/v1.2.0/app-release.apk", 1_526_784, null,
+    )
+    private val checked = LocalDateTime.of(2026, 11, 28, 9, 41).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+    private fun showUpdates(state: UpdateUiState, name: String, open: Boolean) {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            AyyamScreen(
+                people = people, now = { clock }, onSave = { _, _, _, _, _ -> }, onDelete = {},
+                updates = state, currentVersion = "1.1.0", updatesOpenForTest = open,
+            )
+        }
+        shoot(name)
+    }
+
+    @Test fun updateBanner() = showUpdates(UpdateUiState(UpdatePhase.AVAILABLE, offer, lastCheckedMs = checked), "10-update-banner", false)
+    @Test fun updatesIdle() = showUpdates(UpdateUiState(UpdatePhase.UP_TO_DATE, null, lastCheckedMs = checked), "11-updates-idle", true)
+    @Test fun updatesFound() = showUpdates(UpdateUiState(UpdatePhase.AVAILABLE, offer, lastCheckedMs = checked), "12-updates-found", true)
+    @Test fun updatesDownloading() = showUpdates(UpdateUiState(UpdatePhase.DOWNLOADING, offer, 838_861, 1_526_784, lastCheckedMs = checked), "13-updates-downloading", true)
+    @Test fun updatesNeedPermission() = showUpdates(UpdateUiState(UpdatePhase.NEEDS_PERMISSION, offer, lastCheckedMs = checked), "14-updates-permission", true)
+
     @Test fun editor() { show(editor = true); shoot("05-editor") }
 }

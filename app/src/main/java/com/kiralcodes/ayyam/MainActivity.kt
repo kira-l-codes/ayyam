@@ -25,15 +25,22 @@ class MainActivity : ComponentActivity() {
         askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
+    override fun onResume() {
+        super.onResume()
+        UpdateController.resumed(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val appContext = applicationContext
         Alarms.scheduleAll(appContext)
         Widgets.updateAll(appContext)
+        UpdateController.start(appContext)
         setContent {
             var data by remember { mutableStateOf(Store.load(appContext)) }
             var settings by remember { mutableStateOf(ReminderStore.load(appContext)) }
+            var updateAuto by remember { mutableStateOf(UpdateStore.auto(appContext)) }
             fun update(next: AyyamData) {
                 data = next
                 Store.save(appContext, next)
@@ -44,6 +51,12 @@ class MainActivity : ComponentActivity() {
                 people = data.people,
                 now = { LocalDateTime.now() },
                 settings = settings,
+                updates = UpdateController.state,
+                updateAuto = updateAuto,
+                onUpdateAuto = { on -> updateAuto = on; UpdateStore.saveAuto(appContext, on) },
+                onCheckUpdate = { UpdateController.check(appContext, manual = true) },
+                onInstallUpdate = { UpdateController.install(this@MainActivity) },
+                onCancelUpdate = { UpdateController.cancelDownload() },
                 onSettings = { next ->
                     settings = next
                     ReminderStore.save(appContext, next)

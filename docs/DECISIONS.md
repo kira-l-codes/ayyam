@@ -83,3 +83,20 @@ The web app would need a server or an open tab to remind anyone, and it has neit
 ## Public repository (2026-11-28)
 The repository is public. Test data uses made-up people and dates only, and no keys or personal data are
 in the code or the history. Pages publishes the web app on every push that touches `web/`.
+
+## In-app updates (2026-11-28)
+Android cannot install an app silently, so the app downloads the APK and opens the system install
+screen; the user taps Install once. The first time, Android also asks to allow "Install unknown apps"
+for Ayyam. The app never installs anything without that tap.
+
+The check is one request to the GitHub API for the latest release, at most once a day on app start,
+on by default with a switch. It is the app's only network use, so the README no longer says "no
+network calls". GitHub sees the phone's IP address, nothing else is sent.
+
+The download must come from this repository's releases over https, match the size and SHA-256 that
+GitHub reports, be the same package, have a higher version code and carry the same signing key. If
+GitHub gives no checksum the other checks still run, and Android refuses a different key on its own.
+Alternatives rejected: PackageInstaller sessions (more code, still needs the user's tap for a
+normal app), a Play Store listing (not wanted), a self-hosted update server (another thing to run).
+
+Versions up to 1.1.0 have no updater, so 1.2.0 is installed by hand once.

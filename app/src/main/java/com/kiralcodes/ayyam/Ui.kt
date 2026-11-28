@@ -87,6 +87,14 @@ fun AyyamScreen(
     openIdForTest: String? = null,
     editorOpenForTest: Boolean = false,
     settingsOpenForTest: Boolean = false,
+    updates: UpdateUiState = UpdateUiState(),
+    updateAuto: Boolean = true,
+    onUpdateAuto: (Boolean) -> Unit = {},
+    onCheckUpdate: () -> Unit = {},
+    onInstallUpdate: () -> Unit = {},
+    onCancelUpdate: () -> Unit = {},
+    currentVersion: String = BuildConfig.VERSION_NAME,
+    updatesOpenForTest: Boolean = false,
 ) {
     var tick by remember { mutableStateOf(now()) }
     LaunchedEffect(Unit) {
@@ -100,19 +108,27 @@ fun AyyamScreen(
     var editor by remember { mutableStateOf(editorOpenForTest) }
     var editingId by remember { mutableStateOf<String?>(null) }
     var settingsOpen by remember { mutableStateOf(settingsOpenForTest) }
+    var updatesOpen by remember { mutableStateOf(updatesOpenForTest) }
+    var bannerHidden by remember { mutableStateOf(false) }
     val opened = people.firstOrNull { it.id == openId }
 
-    BackHandler(enabled = editor || opened != null || settingsOpen) {
-        if (editor) editor = false else if (opened != null) openId = null else settingsOpen = false
+    BackHandler(enabled = editor || opened != null || settingsOpen || updatesOpen) {
+        if (editor) editor = false else if (opened != null) openId = null else if (updatesOpen) updatesOpen = false else settingsOpen = false
     }
 
     Box(Modifier.fillMaxSize().background(Palette.Bg)) {
-        if (settingsOpen && opened == null) {
+        if (updatesOpen && opened == null) {
+            UpdatesScreen(updates, updateAuto, currentVersion, onUpdateAuto, onCheckUpdate, onInstallUpdate, onCancelUpdate, onBack = { updatesOpen = false })
+        } else if (settingsOpen && opened == null) {
             NotificationsScreen(people, today, settings, onSettings, onBack = { settingsOpen = false })
         } else if (opened == null) {
             ListScreen(
                 people, today, Reminders.summary(settings),
                 onOpen = { openId = it }, onAdd = { editingId = null; editor = true }, onNotifications = { settingsOpen = true },
+                updates = updates, currentVersion = currentVersion, bannerHidden = bannerHidden,
+                onUpdates = { updatesOpen = true },
+                onBannerUpdate = { updatesOpen = true; onInstallUpdate() },
+                onBannerLater = { bannerHidden = true },
             )
         } else {
             DetailScreen(
@@ -134,7 +150,10 @@ fun AyyamScreen(
 }
 
 @Composable
-private fun ListScreen(people: List<Person>, today: LocalDate, reminderSummary: String, onOpen: (String) -> Unit, onAdd: () -> Unit, onNotifications: () -> Unit) {
+private fun ListScreen(
+    people: List<Person>, today: LocalDate, reminderSummary: String, onOpen: (String) -> Unit, onAdd: () -> Unit, onNotifications: () -> Unit,
+    updates: UpdateUiState, currentVersion: String, bannerHidden: Boolean, onUpdates: () -> Unit, onBannerUpdate: () -> Unit, onBannerLater: () -> Unit,
+) {
     var query by remember { mutableStateOf("") }
     val sorted = remember(people, today) { AyyamLogic.sort(people, today) }
     val q = query.trim()
@@ -151,6 +170,10 @@ private fun ListScreen(people: List<Person>, today: LocalDate, reminderSummary: 
                     Text("+", color = Palette.Accent, fontSize = 32.sp)
                 }
             }
+        }
+        val offer = updates.info
+        if (offer != null && updates.phase == UpdatePhase.AVAILABLE && !bannerHidden) {
+            item { UpdateBanner(offer, onBannerUpdate, onBannerLater) }
         }
         if (sorted.isEmpty()) {
             item { Empty(onAdd) }
@@ -191,6 +214,19 @@ private fun ListScreen(people: List<Person>, today: LocalDate, reminderSummary: 
                     ) {
                         Text(NoticeStrings.title, color = Palette.Text, fontSize = 17.sp)
                         Text("$reminderSummary  \u203A", color = Palette.Muted, fontSize = 17.sp)
+                    }
+                    Divider()
+                    Row(
+                        Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).clickable(onClick = onUpdates).padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(UpdateStrings.title, color = Palette.Text, fontSize = 17.sp)
+                        val hasUpdate = updates.info != null && updates.phase != UpdatePhase.UP_TO_DATE
+                        Text(
+                            if (hasUpdate) UpdateStrings.updateAvailable + "  \u203A" else "v$currentVersion  \u203A",
+                            color = if (hasUpdate) Palette.Accent else Palette.Muted, fontSize = 17.sp,
+                        )
                     }
                 }
             }
@@ -477,5 +513,94 @@ private fun PreviewCard(text: String, stamp: String) {
                 Text(text, color = Palette.Muted, fontSize = 15.sp)
             }
         }
+    }
+}
+
+@Composable
+private fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier.height(44.dp).clip(RoundedCornerShape(10.dp)).background(Palette.Accent).clickable(onClick = onClick).padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
+        Text(text, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun UpdateBanner(info: ReleaseInfo, onUpdate: () -> Unit, onLater: () -> Unit) {
+    val line = UpdateLogic.notesLines(info.notes).firstOrNull()
+    Column(Modifier.padding(bottom = 12.dp)) {
+        Group {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Text(UpdateStrings.available(info.version), color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                if (line != null) Text(line, color = Palette.Muted, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+                Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PrimaryButton(UpdateStrings.update, onUpdate)
+                    Text(UpdateStrings.later, color = Palette.Accent, fontSize = 17.sp, modifier = Modifier.defaultMinSize(minHeight = 44.dp).clickable(onClick = onLater).padding(horizontal = 16.dp, vertical = 10.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdatesScreen(
+    state: UpdateUiState, auto: Boolean, currentVersion: String, onAuto: (Boolean) -> Unit,
+    onCheck: () -> Unit, onInstall: () -> Unit, onCancel: () -> Unit, onBack: () -> Unit,
+) {
+    val info = state.info
+    val showCard = info != null && (state.phase == UpdatePhase.AVAILABLE || state.phase == UpdatePhase.DOWNLOADING ||
+        state.phase == UpdatePhase.NEEDS_PERMISSION || state.phase == UpdatePhase.ERROR)
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 32.dp)) {
+        Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("\u2039 ${Strings.back}", color = Palette.Accent, fontSize = 17.sp, modifier = Modifier.defaultMinSize(minHeight = 44.dp).clickable(onClick = onBack).padding(vertical = 10.dp, horizontal = 4.dp))
+        }
+        Text(UpdateStrings.title, color = Palette.Text, fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp, modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 12.dp))
+        if (showCard && info != null) {
+            Group {
+                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                    Text(UpdateStrings.versionTitle(info.version), color = Palette.Text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                    Text(UpdateStrings.updateAvailable, color = Palette.Accent, fontSize = 15.sp, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
+                    UpdateLogic.notesLines(info.notes).forEach { line ->
+                        Text("\u2022  $line", color = Palette.Muted, fontSize = 15.sp, modifier = Modifier.padding(vertical = 2.dp))
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    if (state.phase == UpdatePhase.DOWNLOADING) {
+                        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Palette.Chip)) {
+                            Box(Modifier.fillMaxWidth(UpdateLogic.fraction(state.done, state.total)).height(6.dp).background(Palette.Accent))
+                        }
+                        Text(UpdateStrings.downloading(state.done, state.total), color = Palette.Muted, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
+                        Text(UpdateStrings.cancel, color = Palette.Accent, fontSize = 17.sp, modifier = Modifier.defaultMinSize(minHeight = 44.dp).clickable(onClick = onCancel).padding(top = 10.dp, bottom = 4.dp))
+                    } else {
+                        if (state.phase == UpdatePhase.NEEDS_PERMISSION) {
+                            Text(UpdateStrings.allowNote, color = Palette.Text, fontSize = 15.sp, modifier = Modifier.padding(bottom = 12.dp))
+                        }
+                        PrimaryButton(UpdateStrings.install, onInstall, Modifier.fillMaxWidth())
+                    }
+                }
+            }
+            Text(UpdateStrings.confirmNote, color = Palette.Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 8.dp))
+            Spacer(Modifier.height(12.dp))
+        }
+        Group {
+            KeyValue(UpdateStrings.currentVersion, currentVersion)
+            Divider(); ToggleRow(UpdateStrings.auto, null, auto, true, onAuto)
+            Divider()
+            Row(
+                Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).clickable(onClick = onCheck).padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(UpdateStrings.checkNow, color = Palette.Accent, fontSize = 17.sp)
+                Text(
+                    if (state.phase == UpdatePhase.CHECKING) UpdateStrings.checking else UpdateLogic.lastCheckedText(state.lastCheckedMs, LocalDateTime.now()),
+                    color = Palette.Muted, fontSize = 15.sp,
+                )
+            }
+        }
+        if (state.phase == UpdatePhase.UP_TO_DATE) {
+            Text(UpdateStrings.upToDate, color = Palette.Muted, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp))
+        }
+        if (state.phase == UpdatePhase.ERROR && state.message.isNotEmpty()) {
+            Text(state.message, color = Palette.Danger, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp))
+        }
+        Text(UpdateStrings.footer, color = Palette.Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp))
     }
 }

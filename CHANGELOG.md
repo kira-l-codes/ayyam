@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0 (2026-11-28)
+
+Android only. The web app is updated by reloading the page.
+
+- Update from inside the app. Once a day, when the app opens, it asks GitHub whether a newer release exists. If so, a banner shows on the list ("Version 1.2.0 is available", Update, Later), and the new Updates screen shows the release notes and a "Download and install" button.
+- The download is shown with a progress bar and can be cancelled. It is checked (size, SHA-256 from GitHub, package name, newer version, same signing key) before Android's own install screen opens, where the user taps Install once.
+- Updates screen, reached from a new row under the list: current version, a switch for automatic checks (on by default), "Check now" and the time of the last check.
+- First install of an update asks Android to allow "Install unknown apps" for Ayyam, once.
+- New permissions: internet and install packages. The only request the app makes is the update check and the download from GitHub. Nothing else leaves the phone.
+- Release notes on GitHub now come from this file.
+- Version 1.1.0 and older cannot update themselves: install 1.2.0 by hand once.
+
 ## 1.1.0 (2026-11-28)
 
 Android only. The web app has no notifications or widgets.
