@@ -111,3 +111,59 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .empty { background: var(--paper); border-radius: 18px; box-shadow: 0 2px 6px rgba(60,40,10,.18); margin-top: 24px; padding: 36px 24px; }
 .empty h2 { font-family: var(--serif); font-size: 26px; }
 .primary { border-radius: 26px; min-height: 52px; font-weight: 700; }
+
+/* 1.4.0: occasion types, filters and motion */
+.kind-icon { display: inline-block; font-style: normal; }
+.next .eyebrow, .who .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.who .eyebrow { margin-bottom: 6px; }
+.next { user-select: none; -webkit-user-select: none; touch-action: pan-y; transform-origin: 50% 0; backface-visibility: hidden; }
+.pager-bar { display: flex; align-items: center; justify-content: center; gap: 12px; height: 34px; margin-top: 6px; }
+.pg { width: 34px; height: 34px; border-radius: 50%; color: var(--accent); font-size: 26px; line-height: 1; background: var(--paper); box-shadow: 0 1px 3px rgba(60,40,10,.18); transition: transform .12s; }
+.pg:active { transform: scale(.88); }
+.dots { display: flex; gap: 8px; align-items: center; }
+.dot-btn { width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: width .25s, background .25s; }
+.dot-btn.on { width: 22px; border-radius: 4px; background: var(--accent); }
+.filters { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; margin: 6px -2px 0; scrollbar-width: none; }
+.filters::-webkit-scrollbar { display: none; }
+.chip { flex: none; background: var(--chip); border-radius: 20px; padding: 7px 14px; font-size: 14px; white-space: nowrap; transition: background .2s, color .2s, transform .12s; }
+.chip:active { transform: scale(.95); }
+.chip.on { background: var(--accent); color: #fff; font-weight: 600; }
+.chip.add { background: none; border: 1.5px dashed var(--muted); color: var(--muted); }
+.chip.icon { font-size: 18px; padding: 5px 12px; }
+.chip:disabled { opacity: .45; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.typerow { flex-direction: column; align-items: stretch; gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+.typerow label { width: auto; }
+#edit-type { margin: 6px 16px 0; }
+#t-mode-note { margin: 4px 16px 0; }
+#type-sheet .tagrow { flex-wrap: wrap; }
+#t-delete[disabled] { color: var(--muted); }
+
+/* motion: calm, short, and off for people who ask for less */
+.next.drop, .next.drop-next, .next.drop-prev { animation: drop .42s cubic-bezier(.2,.8,.25,1) both; }
+.next.drop-prev { animation-name: drop-back; }
+.next.fold-next, .next.fold-prev { animation: fold .17s ease-in both; }
+.next.fold-prev { animation-name: fold-back; }
+@keyframes drop { from { opacity: 0; transform: perspective(700px) rotateX(-70deg) translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes drop-back { from { opacity: 0; transform: perspective(700px) rotateX(60deg) translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fold { to { opacity: 0; transform: perspective(700px) rotateX(70deg) translateY(-10px); } }
+@keyframes fold-back { to { opacity: 0; transform: perspective(700px) rotateX(-60deg) translateY(10px); } }
+.rise { animation: rise .38s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.slide-in { animation: slide-in .3s cubic-bezier(.2,.8,.25,1) both; }
+.slide-back { animation: slide-back .3s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes slide-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes slide-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.person { transition: transform .12s, background .2s; }
+.person:active { transform: scale(.985); }
+.wish:active, .primary:active, .icon-text:active { transform: scale(.96); }
+.icon-text, .wish, .primary { transition: transform .12s; }
+.stamp { transition: transform .2s; }
+.next:hover .stamp { transform: rotate(-1deg) scale(1.04); }
+.conf { animation: drift 3s ease-in-out infinite alternate; }
+@keyframes drift { from { translate: 0 0; } to { translate: 0 -7px; } }
+.sheet-wrap:not([hidden]) .scrim { animation: fade .22s ease-out both; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+#date-label { width: auto; max-width: 55%; }
+.sheet { max-height: 92vh; overflow-y: auto; }

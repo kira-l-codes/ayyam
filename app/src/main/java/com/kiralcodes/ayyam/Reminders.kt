@@ -25,14 +25,25 @@ object Reminders {
     fun todayText(name: String, turning: Int) = "$name turns $turning today"
     fun tomorrowText(name: String, turning: Int) = "$name turns $turning tomorrow"
 
+    /** The notification wording follows the type: "Sam turns 7 today", "Omar & Lina: 9th anniversary today". */
+    fun line(p: Person, info: AyyamLogic.Info, whenText: String): String {
+        val t = p.kind
+        return when (t.mode) {
+            Mode.Age -> "${p.name} turns ${info.turning} $whenText"
+            Mode.Years -> if (t.ordinal) "${p.name}: ${AyyamLogic.ordinal(info.turning)} ${t.name.lowercase()} $whenText"
+                          else "${p.name}: ${t.name.lowercase()}, ${Strings.years(info.turning)} $whenText"
+            Mode.Countdown -> "${p.name}: ${t.name.lowercase()} $whenText"
+        }
+    }
+
     /** The notifications that belong to [today]: birthdays today, and birthdays tomorrow. */
     fun notices(people: List<Person>, today: LocalDate, s: ReminderSettings): List<Notice> {
         if (!s.active) return emptyList()
         val out = ArrayList<Notice>()
         for (p in AyyamLogic.sort(people, today)) {
-            val info = AyyamLogic.describe(p.birth, today)
-            if (s.onDay && info.isToday) out.add(Notice(p.id, "day", todayText(p.name, info.turning)))
-            if (s.dayBefore && info.daysUntil == 1L) out.add(Notice(p.id, "before", tomorrowText(p.name, info.turning)))
+            val info = p.info(today)
+            if (s.onDay && info.isToday) out.add(Notice(p.id, "day", line(p, info, "today")))
+            if (s.dayBefore && info.daysUntil == 1L) out.add(Notice(p.id, "before", line(p, info, "tomorrow")))
         }
         return out
     }

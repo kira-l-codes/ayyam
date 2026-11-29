@@ -117,3 +117,11 @@ The owner approved a Stitch design for the widgets. Small: a mini calendar page 
 
 ## 1.3.2: the small widget turns pages
 The owner asked for a moving widget. Android widgets cannot run real animations of their own, but a ViewFlipper inside RemoteViews can, because the launcher runs it. So the small widget holds up to three pages (the next three birthdays) and the launcher turns one every 6 seconds with a fold-up / drop-down scale animation. The launcher only runs it while the home screen is showing and the screen is on, so it costs no battery in the app and no alarm or service. A tap sends a tiny broadcast that calls showNext through a partial update, so the tap flips instead of opening the app (with one page it still opens the app). When anyone's birthday is today the widget shows only those pages and does not cycle to other days, so Today stays red. Cannot be tested on the JVM: the animation itself. CI only checks the three pages, the 6 second interval and auto-start. Wide widget: missing rows are INVISIBLE rather than GONE when the list is not empty, so each row keeps a third of the height.
+
+## 1.4.0: occasion types
+
+- Types are a small registry: four presets plus user-made custom types. An entry stores a type id; an unknown or missing id means birthday, so old data needs no migration step.
+- Three count modes cover every case: Age (birth dates), Years since (anniversaries, graduations, remembrances), Countdown (a future date, which is the only mode that allows one).
+- A custom type can be deleted only while unused, and its mode is locked while entries use it, so no saved entry can change meaning.
+- The home hero is a pager over the next five occasions instead of a single card. Motion is short and calm, and is switched off under reduce-motion.
+- Android and web share the rules through docs/vectors.json (countdown, ordinals, valid and invalid countdown dates).

@@ -10,15 +10,15 @@ object Strings {
     private val locale: Locale = Locale.UK
 
     const val title = "Ayyam"
-    const val back = "Birthdays"
-    const val add = "Add birthday"
+    const val back = "Occasions"
+    const val add = "Add occasion"
     const val edit = "Edit"
     const val search = "Search"
     const val noMatches = "No matches"
-    const val emptyTitle = "No birthdays yet"
-    const val emptyBody = "Add a date of birth to see the exact age and a countdown to the next birthday."
-    const val newTitle = "New Birthday"
-    const val editTitle = "Edit Birthday"
+    const val emptyTitle = "No occasions yet"
+    const val emptyBody = "Add a birthday, an anniversary or any date to see how long it has been and a countdown to the next one."
+    const val newTitle = "New occasion"
+    const val editTitle = "Edit occasion"
     const val name = "Name"
     const val dob = "Date of birth"
     const val pick = "Select"
@@ -28,6 +28,7 @@ object Strings {
     const val delete = "Delete"
     const val deleteAgain = "Tap again to delete"
     const val nextBirthday = "Next birthday"
+    const val nextLabel = "Next"
     const val sendWishes = "Send wishes"
     const val matches = "Matches"
     const val colour = "Colour"
@@ -69,12 +70,57 @@ object Strings {
     fun exactAge(info: AyyamLogic.Info) = "${years(info.years)}, ${months(info.months)}, ${days(info.days.toLong())}"
     fun bornLine(birth: LocalDate, info: AyyamLogic.Info) = "Born ${weekdayName(info.weekdayBorn)}, ${longDate(birth)}"
     fun livedCount(info: AyyamLogic.Info) = "%,d days".format(Locale.US, info.daysLived)
-    fun footer(n: Int) = "$n " + if (n == 1) "birthday saved" else "birthdays saved"
-    const val widgetLabel = "NEXT BIRTHDAY"
-    const val widgetEmptyTitle = "No birthdays yet"
+    fun footer(n: Int) = "$n " + if (n == 1) "occasion saved" else "occasions saved"
+    const val widgetLabel = "NEXT OCCASION"
+    const val widgetEmptyTitle = "No occasions yet"
     const val widgetEmptyBody = "Open Ayyam to add one"
     fun widgetDue(info: AyyamLogic.Info): String = due(info).replaceFirstChar { it.uppercase() }
     fun widgetSub(info: AyyamLogic.Info) = "${shortDate(info.next)} \u00B7 Turns ${info.turning}"
+
+    // Wording that follows the type of occasion.
+    fun count(t: EventType, info: AyyamLogic.Info): String = when (t.mode) {
+        Mode.Age -> turns(info.turning)
+        Mode.Years -> if (t.ordinal) AyyamLogic.ordinal(info.turning) else years(info.turning)
+        Mode.Countdown -> shortDate(info.next)
+    }
+    fun heroLine(t: EventType, info: AyyamLogic.Info): String = when (t.mode) {
+        Mode.Age -> turns(info.turning)
+        Mode.Years -> if (t.ordinal) AyyamLogic.ordinal(info.turning) + " " + t.name.lowercase() else years(info.turning)
+        Mode.Countdown -> weekdayName(info.weekdayNext) + ", " + shortDate(info.next)
+    }
+    fun rowSub(t: EventType, info: AyyamLogic.Info) = "${t.icon} ${t.name} \u00B7 ${count(t, info)}"
+    fun wishFor(t: EventType, first: String): String? {
+        val who = if (first.isEmpty()) "" else ", $first"
+        return when (t.id) {
+            "birthday" -> wishText(first)
+            "anniversary" -> "Happy anniversary$who! \uD83E\uDD42"
+            "graduation" -> "Congratulations$who! \uD83C\uDF93"
+            else -> null
+        }
+    }
+    fun previewFor(t: EventType, info: AyyamLogic.Info): String = when (t.mode) {
+        Mode.Age -> preview(info)
+        Mode.Years -> "${years(info.years)} so far. ${if (t.ordinal) AyyamLogic.ordinal(info.turning) else years(info.turning)} in ${days(info.daysUntil)}."
+        Mode.Countdown -> "Next on ${shortDate(info.next)}, in ${days(info.daysUntil)}."
+    }
+    const val newType = "New type"
+    const val editType = "Edit type"
+    const val typeLabel = "Type"
+    const val newTypeChip = "+ New type"
+    const val countAs = "Count as"
+    const val dateLabel = "Date label"
+    const val iconLabel = "Icon"
+    const val deleteType = "Delete this type"
+    const val typeInUse = "Entries use this type, so it cannot be deleted or change how it counts."
+    const val eTypeName = "Type a name for the type."
+    const val eTypeClash = "A type with that name already exists."
+    const val allChip = "All"
+    fun modeName(m: Mode) = when (m) { Mode.Age -> "Age"; Mode.Years -> "Years since"; Mode.Countdown -> "Countdown" }
+    fun modeNote(m: Mode) = when (m) {
+        Mode.Age -> "Shows the age and \u201Cturns N\u201D, like a birthday."
+        Mode.Years -> "Shows the years passed and the Nth time (9 years)."
+        Mode.Countdown -> "Just the date and the countdown. No count."
+    }
 
     fun preview(info: AyyamLogic.Info) = "${years(info.years)} old. Next birthday in ${days(info.daysUntil)}."
 

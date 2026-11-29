@@ -87,7 +87,7 @@ class WidgetTest {
 
     @Test fun smallWhenEmpty() {
         val v = inflate(Widgets.small(context, emptyList(), today))
-        assertEquals("No birthdays yet", text(v, R.id.name))
+        assertEquals("No occasions yet", text(v, R.id.name))
         assertEquals("Open Ayyam to add one", text(v, R.id.sub))
         assertEquals(View.GONE, v.findViewById<View>(R.id.day).visibility)
     }

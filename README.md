@@ -9,6 +9,7 @@ device, sorted by who is next. A paper-calendar look: cream pages, dark ink, one
 
 ## What it does
 
+- Occasion types: Birthday, Anniversary, Graduation, Remembrance, and your own custom types (Age, Years since or Countdown). A pager hero card, type filter chips and gentle animations.
 - A list of people sorted by the next birthday, with search. Each row shows the age they turn and "in N days", or "Today".
 - A detail screen: age in years, then exact age (years, months, days), days lived, the weekday born, the next birthday (date, weekday, turning) and a live countdown in days, hours, minutes and seconds.
 - Add and edit with a date picker (the browser's on the web, Material on Android). Delete asks twice.

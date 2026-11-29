@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 (2026-11-29)
+
+Android and web.
+
+- **More than birthdays.** Four ready-made types: Birthday, Anniversary, Graduation and Remembrance. Add your own with a name, a date label, an icon, a colour and how it counts: Age (years, months, days), Years since (the 9th anniversary), or Countdown (days until a future date). Existing birthdays carry over unchanged.
+- **A livelier home page.** The hero card is a pager: swipe, tap the arrows or the dots to turn through your next occasions, with a page-fold animation. Filter chips narrow the list by type. Rows rise in one after another, screens slide between list and detail, buttons press in, and a little confetti drifts on the day itself. All of it respects the reduce-motion setting.
+- Reminders and widgets use the type's wording, for example "9th anniversary today".
+- Storage moves to version 3 (types and a type per entry). Older data loads as birthdays.
+
 ## 1.3.2 (2026-11-28)
 
 Android only.

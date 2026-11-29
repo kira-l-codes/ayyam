@@ -14,10 +14,14 @@
   <section id="list-view" class="view">
     <header class="bar large">
       <h1>Ayyam</h1>
-      <button class="icon-text" id="add" type="button" aria-label="Add birthday">+</button>
+      <button class="icon-text" id="add" type="button" aria-label="Add occasion">+</button>
     </header>
     <div id="hero" class="empty" hidden></div>
-    <div id="next" class="next page" hidden></div>
+    <div id="pager" hidden>
+      <div id="next" class="next page" tabindex="0" role="button" aria-label="Next occasion. Swipe or use the arrows to see the next ones."></div>
+      <div class="pager-bar"><button type="button" class="pg" id="pg-prev" aria-label="Previous occasion">&#8249;</button><div id="dots" class="dots"></div><button type="button" class="pg" id="pg-next" aria-label="Next occasion">&#8250;</button></div>
+    </div>
+    <div id="filters" class="filters" hidden></div>
     <div id="search-wrap" class="search-wrap" hidden>
       <input id="search" class="search" type="search" placeholder="Search" autocomplete="off" aria-label="Search by name">
     </div>
@@ -28,7 +32,7 @@
 
   <section id="detail-view" class="view" hidden>
     <header class="bar">
-      <button class="text-btn" id="back" type="button">&#8249; Birthdays</button>
+      <button class="text-btn" id="back" type="button">&#8249; Occasions</button>
       <button class="text-btn" id="edit" type="button">Edit</button>
     </header>
     <div id="detail"></div>
@@ -44,12 +48,35 @@
       <button type="submit" class="text-btn strong" id="save">Save</button>
     </header>
     <ul class="group form-group">
+      <li class="row field typerow"><label>Type</label><div id="types" class="chips"></div></li>
       <li class="row field"><label for="name">Name</label><input id="name" name="name" type="text" maxlength="40" autocomplete="off" placeholder="Name"></li>
-      <li class="row field"><label for="date">Date of birth</label><input id="date" name="date" type="date" min="1900-01-01"></li>
+      <li class="row field"><label for="date" id="date-label">Date of birth</label><input id="date" name="date" type="date" min="1900-01-01"></li>
     </ul>
     <div class="tagrow"><span>Colour</span><div id="tags"></div></div>
+    <button type="button" class="text-btn" id="edit-type" hidden>Edit this type</button>
     <p id="preview" class="footnote left" aria-live="polite"></p>
     <p class="error" id="error" role="alert" hidden></p>
+  </form>
+</div>
+<div class="sheet-wrap" id="type-sheet" hidden>
+  <div class="scrim" id="t-scrim"></div>
+  <form class="sheet" id="type-form" novalidate role="dialog" aria-modal="true" aria-labelledby="t-title">
+    <header class="sheet-bar">
+      <button type="button" class="text-btn" id="t-cancel">Back</button>
+      <h3 id="t-title">New type</h3>
+      <button type="submit" class="text-btn strong" id="t-save">Save</button>
+    </header>
+    <ul class="group form-group">
+      <li class="row field"><label for="t-name">Name</label><input id="t-name" type="text" maxlength="24" autocomplete="off" placeholder="Moving day"></li>
+      <li class="row field"><label for="t-label">Date label</label><input id="t-label" type="text" maxlength="24" autocomplete="off" placeholder="Date"></li>
+    </ul>
+    <div class="tagrow"><span>Count as</span><div id="t-modes" class="chips"></div></div>
+    <p class="footnote left" id="t-mode-note"></p>
+    <div class="tagrow"><span>Icon</span><div id="t-icons" class="chips"></div></div>
+    <div class="tagrow"><span>Colour</span><div id="t-tags"></div></div>
+    <p class="error" id="t-error" role="alert" hidden></p>
+    <button class="danger" id="t-delete" type="button" hidden>Delete this type</button>
+    <p class="footnote left" id="t-delete-note" hidden></p>
   </form>
 </div>
 <div id="toast" class="toast" role="status" hidden></div>

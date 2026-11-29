@@ -63,15 +63,24 @@ class MainActivity : ComponentActivity() {
                     Alarms.scheduleAll(appContext)
                     if (next.active) askForNotifications(force = true)
                 },
-                onSave = { id, name, y, m, d, tag ->
+                types = data.types,
+                onSaveType = { t ->
+                    val exists = data.types.any { it.id == t.id }
+                    update(data.copy(types = if (exists) data.types.map { if (it.id == t.id) t else it } else data.types + t))
+                },
+                onDeleteType = { id ->
+                    // A type that entries use cannot be deleted; the screen does not offer it, and this is the second lock.
+                    if (data.people.none { it.type == id }) update(data.copy(types = data.types.filter { it.id != id }))
+                },
+                onSave = { id, name, y, m, d, tag, type ->
                     if (id == null) {
                         val newId = "p" + System.currentTimeMillis().toString(36) + (1000..9999).random()
-                        update(AyyamData(data.people + Person(newId, name, y, m, d, tag)))
+                        update(data.copy(people = data.people + Person(newId, name, y, m, d, tag, type)))
                     } else {
-                        update(AyyamData(data.people.map { if (it.id == id) it.copy(name = name, y = y, m = m, d = d, tag = tag) else it }))
+                        update(data.copy(people = data.people.map { if (it.id == id) it.copy(name = name, y = y, m = m, d = d, tag = tag, type = type) else it }))
                     }
                 },
-                onDelete = { id -> update(AyyamData(data.people.filter { it.id != id })) },
+                onDelete = { id -> update(data.copy(people = data.people.filter { it.id != id })) },
             )
         }
     }

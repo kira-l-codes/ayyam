@@ -14,7 +14,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:letterSpacing="0.18"
-        android:text="BIRTHDAYS"
+        android:text="OCCASIONS"
         android:textColor="#B8301B"
         android:textSize="10sp"
         android:textStyle="bold" />
@@ -26,7 +26,7 @@
         android:layout_weight="1"
         android:fontFamily="serif"
         android:gravity="center"
-        android:text="No birthdays yet\nOpen Ayyam to add one"
+        android:text="No occasions yet\nOpen Ayyam to add one"
         android:textColor="#7A6E63"
         android:textSize="15sp"
         android:visibility="gone" />

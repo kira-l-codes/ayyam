@@ -41,14 +41,33 @@
     return { y: y, m: birth.m, d: Math.min(birth.d, daysInMonth(y, birth.m)) };
   }
 
+  function realDate(dt) {
+    if (!dt || !Number.isInteger(dt.y) || !Number.isInteger(dt.m) || !Number.isInteger(dt.d)) return false;
+    if (dt.m < 1 || dt.m > 12 || dt.d < 1 || dt.y < 1 || dt.y > 9999) return false;
+    return dt.d <= daysInMonth(dt.y, dt.m);
+  }
+
   // Returns null when fine, otherwise "invalid" | "future" | "old".
   function check(dt, today) {
-    if (!dt || !Number.isInteger(dt.y) || !Number.isInteger(dt.m) || !Number.isInteger(dt.d)) return "invalid";
-    if (dt.m < 1 || dt.m > 12 || dt.d < 1 || dt.y < 1 || dt.y > 9999) return "invalid";
-    if (dt.d > daysInMonth(dt.y, dt.m)) return "invalid";
+    if (!realDate(dt)) return "invalid";
     if (cmp(dt, today) > 0) return "future";
     if (dt.y < MIN_YEAR) return "old";
     return null;
+  }
+
+  // Same, for a type of occasion. A "countdown" date may be in the future (a wedding next spring).
+  function checkEvent(dt, today, mode) {
+    if (mode !== "countdown") return check(dt, today);
+    if (!realDate(dt)) return "invalid";
+    if (dt.y < MIN_YEAR) return "old";
+    return null;
+  }
+
+  // 1st, 2nd, 3rd, 4th ... 11th, 12th, 13th ... 21st
+  function ordinal(n) {
+    var v = n % 100;
+    if (v >= 11 && v <= 13) return n + "th";
+    return n + ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
   }
 
   // Age as whole years, months and days: the most whole months that fit, then the leftover days.
@@ -83,8 +102,32 @@
     };
   }
 
-  // Everything the screens need about one person.
-  function describe(birth, today) {
+  // Countdown only: the first occurrence on or after today, in the start year or later.
+  // The start date itself is the first one, so a date in the future counts down to itself.
+  function nextCountdown(start, today) {
+    var y = Math.max(today.y, start.y);
+    var next = occurrence(start, y);
+    if (cmp(next, today) < 0) { y += 1; next = occurrence(start, y); }
+    var last = y - 1 >= start.y ? occurrence(start, y - 1) : null;
+    var span = last ? dayNumber(next) - dayNumber(last) : 0;
+    var done = last ? dayNumber(today) - dayNumber(last) : 0;
+    var isToday = cmp(next, today) === 0;
+    return {
+      date: next, last: last, daysUntil: dayNumber(next) - dayNumber(today), isToday: isToday,
+      progress: isToday ? 1 : (span > 0 ? Math.min(1, Math.max(0, done / span)) : 0), weekday: weekday(next)
+    };
+  }
+
+  // Everything the screens need about one entry. mode: "age" (default), "years" or "countdown".
+  // "age" and "years" use the same math: elapsed time and the Nth occurrence ("turning").
+  function describe(birth, today, mode) {
+    if (mode === "countdown") {
+      var c = nextCountdown(birth, today);
+      return {
+        years: 0, months: 0, days: 0, daysLived: 0, next: c.date, last: c.last || birth, daysUntil: c.daysUntil, turning: 0,
+        isToday: c.isToday, progress: c.progress, weekdayBorn: weekday(birth), weekdayNext: c.weekday
+      };
+    }
     var a = age(birth, today);
     var n = nextBirthday(birth, today);
     return {
@@ -98,7 +141,8 @@
   // Soonest birthday first; ties keep name order so the list never jumps around.
   function sortPeople(people, today) {
     return people.slice().map(function (p) {
-      return { p: p, n: nextBirthday(p.birth || { y: p.y, m: p.m, d: p.d }, today).daysUntil };
+      var b = p.birth || { y: p.y, m: p.m, d: p.d };
+      return { p: p, n: (p.mode === "countdown" ? nextCountdown(b, today) : nextBirthday(b, today)).daysUntil };
     }).sort(function (a, b) {
       return a.n - b.n || String(a.p.name).localeCompare(String(b.p.name));
     }).map(function (x) { return x.p; });
@@ -115,7 +159,7 @@
   var api = {
     MIN_YEAR: MIN_YEAR, isLeap: isLeap, daysInMonth: daysInMonth, dayNumber: dayNumber, cmp: cmp,
     weekday: weekday, iso: iso, parseIso: parseIso, addMonths: addMonths, occurrence: occurrence,
-    check: check, age: age, nextBirthday: nextBirthday, describe: describe, sortPeople: sortPeople,
+    check: check, checkEvent: checkEvent, ordinal: ordinal, nextCountdown: nextCountdown, age: age, nextBirthday: nextBirthday, describe: describe, sortPeople: sortPeople,
     countdown: countdown
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

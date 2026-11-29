@@ -44,15 +44,38 @@ class ScreenshotTest {
     )
     private val clock = LocalDateTime.of(2026, 11, 28, 16, 40, 0)
 
-    private fun show(list: List<Person> = people, open: String? = null, editor: Boolean = false) {
+    private fun show(
+        list: List<Person> = people, open: String? = null, editor: Boolean = false, types: List<EventType> = emptyList(),
+        typeEditor: Boolean = false, filter: String? = null, hero: Int = 0,
+    ) {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             AyyamScreen(
-                people = list, now = { clock }, onSave = { _, _, _, _, _, _ -> }, onDelete = {},
-                openIdForTest = open, editorOpenForTest = editor,
+                people = list, now = { clock }, onSave = { _, _, _, _, _, _, _ -> }, onDelete = {},
+                types = types, openIdForTest = open, editorOpenForTest = editor, typeEditorOpenForTest = typeEditor,
+                filterForTest = filter, heroIndexForTest = hero,
             )
         }
     }
+
+    // A mixed list: birthdays, an anniversary, a graduation, a remembrance and one custom type.
+    private val move = EventType("cmove1", "Moving day", "Date moved", "\u2605", Mode.Years, 4)
+    private val mixed = listOf(
+        Person("a", "Sarah Haddad", 1995, 12, 3, 0, "birthday"),
+        Person("b", "Omar & Lina", 2017, 12, 12, 2, "anniversary"),
+        Person("c", "Rana Nasser", 2021, 12, 20, 1, "graduation"),
+        Person("d", "Teta Salma", 2023, 1, 4, 3, "remembrance"),
+        Person("e", "Moved to Beirut", 2024, 1, 18, 4, "cmove1"),
+        Person("f", "David Khalil", 1994, 5, 9, 3, "birthday"),
+    )
+
+    @Test fun mixedList() { show(mixed, types = listOf(move)); shoot("20-mixed-list") }
+    @Test fun mixedHeroTurned() { show(mixed, types = listOf(move), hero = 1); shoot("21-mixed-hero-turned") }
+    @Test fun mixedFiltered() { show(mixed, types = listOf(move), filter = "anniversary"); shoot("22-mixed-filtered") }
+    @Test fun detailAnniversary() { show(mixed, types = listOf(move), open = "b"); shoot("23-detail-anniversary") }
+    @Test fun detailCustom() { show(mixed, types = listOf(move), open = "e"); shoot("24-detail-custom") }
+    @Test fun editorTypes() { show(mixed, types = listOf(move), editor = true); shoot("25-editor-types") }
+    @Test fun typeEditor() { show(mixed, types = listOf(move), editor = true, typeEditor = true); shoot("26-type-editor") }
 
     @Test fun list() { show(); shoot("01-list") }
     @Test fun listNoToday() { show(people.take(4)); shoot("01b-list-upcoming") }
@@ -63,7 +86,7 @@ class ScreenshotTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             AyyamScreen(
-                people = people, now = { clock }, onSave = { _, _, _, _, _, _ -> }, onDelete = {},
+                people = people, now = { clock }, onSave = { _, _, _, _, _, _, _ -> }, onDelete = {},
                 settingsOpenForTest = true,
             )
         }
@@ -81,7 +104,7 @@ class ScreenshotTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             AyyamScreen(
-                people = people, now = { clock }, onSave = { _, _, _, _, _, _ -> }, onDelete = {},
+                people = people, now = { clock }, onSave = { _, _, _, _, _, _, _ -> }, onDelete = {},
                 updates = state, currentVersion = "1.1.0", updatesOpenForTest = open,
             )
         }

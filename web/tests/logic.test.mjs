@@ -77,3 +77,44 @@ test("countdown splits a clock difference", () => {
   assert.deepEqual(c, { days: 1, hours: 1, minutes: 29, seconds: 45 });
   assert.deepEqual(L.countdown(next, new Date(2027, 0, 1).getTime()), { days: 0, hours: 0, minutes: 0, seconds: 0 });
 });
+
+for (const c of V.countdown) {
+  test(`countdown vector ${c.start} on ${c.today}`, () => {
+    const s = L.parseIso(c.start), t = L.parseIso(c.today), e = c.expect;
+    const r = L.describe(s, t, "countdown");
+    assert.equal(L.iso(r.next), e.next);
+    assert.equal(r.daysUntil, e.daysUntil);
+    assert.equal(r.isToday, e.isToday);
+    assert.equal(r.weekdayBorn, e.weekdayStart);
+    assert.equal(r.weekdayNext, e.weekdayNext);
+    assert.ok(r.progress >= 0 && r.progress <= 1);
+  });
+}
+
+test("ordinals", () => {
+  for (const [n, o] of V.ordinals) assert.equal(L.ordinal(n), o);
+});
+
+test("countdown dates may be in the future, the other modes may not", () => {
+  for (const v of V.countdownValid) assert.equal(L.checkEvent({ y: v.y, m: v.m, d: v.d }, L.parseIso(v.today), "countdown"), null);
+  for (const i of V.countdownInvalid) assert.equal(L.checkEvent({ y: i.y, m: i.m, d: i.d }, L.parseIso(i.today), "countdown"), i.error);
+  const t = L.parseIso("2026-11-28");
+  assert.equal(L.checkEvent({ y: 2030, m: 6, d: 15 }, t, "years"), "future");
+  assert.equal(L.checkEvent({ y: 2030, m: 6, d: 15 }, t, "age"), "future");
+});
+
+test("years mode counts the Nth occurrence like an age (9th anniversary of 12 Dec 2017)", () => {
+  const r = L.describe({ y: 2017, m: 12, d: 12 }, { y: 2026, m: 11, d: 29 }, "years");
+  assert.equal(r.turning, 9);
+  assert.equal(r.years, 8);
+  assert.equal(r.daysUntil, 13);
+});
+
+test("sortPeople handles countdown entries with a future date", () => {
+  const today = { y: 2026, m: 11, d: 28 };
+  const list = [
+    { name: "Wedding", mode: "countdown", birth: { y: 2027, m: 3, d: 1 } },
+    { name: "Sam", birth: { y: 1990, m: 12, d: 1 } },
+  ];
+  assert.deepEqual(L.sortPeople(list, today).map(p => p.name), ["Sam", "Wedding"]);
+});

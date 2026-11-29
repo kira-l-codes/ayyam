@@ -75,7 +75,7 @@ object Notifier {
         val notices = Reminders.notices(Store.load(context).people, LocalDate.now(), settings)
         if (notices.isEmpty()) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Birthdays", NotificationManager.IMPORTANCE_DEFAULT))
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Reminders", NotificationManager.IMPORTANCE_DEFAULT))
         notices.forEach { n ->
             val notification = Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
@@ -148,7 +148,7 @@ object Widgets {
             views.setTextColor(R.id.name, ink)
             views.setTextColor(R.id.sub, muted)
         } else {
-            val info = AyyamLogic.describe(person.birth, today)
+            val info = person.info(today)
             views.setTextViewText(R.id.name, person.name)
             views.setViewVisibility(R.id.day, View.VISIBLE)
             if (info.isToday) {
@@ -156,7 +156,7 @@ object Widgets {
                 views.setViewVisibility(R.id.header, View.GONE)
                 views.setTextViewText(R.id.day, Strings.today)
                 views.setTextViewTextSize(R.id.day, TypedValue.COMPLEX_UNIT_SP, 34f)
-                views.setTextViewText(R.id.sub, "Turns ${info.turning}")
+                views.setTextViewText(R.id.sub, Strings.count(person.kind, info))
                 views.setTextColor(R.id.day, onRed)
                 views.setTextColor(R.id.name, onRed)
                 views.setTextColor(R.id.sub, onRedSoft)
@@ -166,7 +166,7 @@ object Widgets {
                 views.setTextViewText(R.id.month, month(info))
                 views.setTextViewText(R.id.day, info.next.dayOfMonth.toString())
                 views.setTextViewTextSize(R.id.day, TypedValue.COMPLEX_UNIT_SP, 38f)
-                views.setTextViewText(R.id.sub, Strings.widgetDue(info) + " \u00B7 Turns ${info.turning}")
+                views.setTextViewText(R.id.sub, Strings.widgetDue(info) + " \u00B7 " + Strings.count(person.kind, info))
                 views.setTextColor(R.id.day, ink)
                 views.setTextColor(R.id.name, ink)
                 views.setTextColor(R.id.sub, muted)
@@ -177,7 +177,7 @@ object Widgets {
 
     /** Whose pages the small widget flips through: everyone whose birthday is today if anyone, otherwise the next three. */
     fun smallPeople(sorted: List<Person>, today: LocalDate): List<Person> {
-        val todays = sorted.filter { AyyamLogic.describe(it.birth, today).isToday }
+        val todays = sorted.filter { it.info(today).isToday }
         return if (todays.isNotEmpty()) todays.take(3) else sorted.take(3)
     }
 
@@ -226,13 +226,13 @@ object Widgets {
                 // Keep the row's space unless the list is empty, so two people sit close together like three do.
                 views.setViewVisibility(r[0], if (sorted.isEmpty()) View.GONE else View.INVISIBLE)
             } else {
-                val info = AyyamLogic.describe(p.birth, today)
+                val info = p.info(today)
                 views.setViewVisibility(r[0], View.VISIBLE)
                 views.setInt(r[1], "setBackgroundColor", Palette.tag(p.tag).toArgb())
                 views.setTextViewText(r[2], month(info))
                 views.setTextViewText(r[3], info.next.dayOfMonth.toString())
                 views.setTextViewText(r[4], p.name)
-                views.setTextViewText(r[5], "Turns ${info.turning}")
+                views.setTextViewText(r[5], Strings.count(p.kind, info))
                 views.setTextViewText(r[6], Strings.widgetDue(info))
                 views.setInt(r[6], "setBackgroundResource", if (info.isToday) R.drawable.widget_pill_today else R.drawable.widget_pill)
                 views.setTextColor(r[6], if (info.isToday) onRed else ink)

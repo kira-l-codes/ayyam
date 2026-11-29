@@ -699,6 +699,246 @@
    }
   }
  ],
+ "countdown": [
+  {
+   "start": "2027-03-01",
+   "today": "2026-11-28",
+   "expect": {
+    "next": "2027-03-01",
+    "daysUntil": 93,
+    "isToday": false,
+    "weekdayStart": 1,
+    "weekdayNext": 1
+   }
+  },
+  {
+   "start": "2026-12-05",
+   "today": "2026-11-28",
+   "expect": {
+    "next": "2026-12-05",
+    "daysUntil": 7,
+    "isToday": false,
+    "weekdayStart": 6,
+    "weekdayNext": 6
+   }
+  },
+  {
+   "start": "2026-11-28",
+   "today": "2026-11-28",
+   "expect": {
+    "next": "2026-11-28",
+    "daysUntil": 0,
+    "isToday": true,
+    "weekdayStart": 6,
+    "weekdayNext": 6
+   }
+  },
+  {
+   "start": "2026-11-27",
+   "today": "2026-11-28",
+   "expect": {
+    "next": "2027-11-27",
+    "daysUntil": 364,
+    "isToday": false,
+    "weekdayStart": 5,
+    "weekdayNext": 6
+   }
+  },
+  {
+   "start": "2020-02-29",
+   "today": "2026-11-28",
+   "expect": {
+    "next": "2027-02-28",
+    "daysUntil": 92,
+    "isToday": false,
+    "weekdayStart": 6,
+    "weekdayNext": 0
+   }
+  },
+  {
+   "start": "2020-02-29",
+   "today": "2027-02-27",
+   "expect": {
+    "next": "2027-02-28",
+    "daysUntil": 1,
+    "isToday": false,
+    "weekdayStart": 6,
+    "weekdayNext": 0
+   }
+  },
+  {
+   "start": "2020-02-29",
+   "today": "2028-02-29",
+   "expect": {
+    "next": "2028-02-29",
+    "daysUntil": 0,
+    "isToday": true,
+    "weekdayStart": 6,
+    "weekdayNext": 2
+   }
+  },
+  {
+   "start": "2028-02-29",
+   "today": "2026-11-28",
+   "expect": {
+    "next": "2028-02-29",
+    "daysUntil": 458,
+    "isToday": false,
+    "weekdayStart": 2,
+    "weekdayNext": 2
+   }
+  },
+  {
+   "start": "2000-12-31",
+   "today": "2026-12-31",
+   "expect": {
+    "next": "2026-12-31",
+    "daysUntil": 0,
+    "isToday": true,
+    "weekdayStart": 0,
+    "weekdayNext": 4
+   }
+  },
+  {
+   "start": "2000-12-31",
+   "today": "2027-01-01",
+   "expect": {
+    "next": "2027-12-31",
+    "daysUntil": 364,
+    "isToday": false,
+    "weekdayStart": 0,
+    "weekdayNext": 5
+   }
+  },
+  {
+   "start": "1900-01-01",
+   "today": "2026-11-28",
+   "expect": {
+    "next": "2027-01-01",
+    "daysUntil": 34,
+    "isToday": false,
+    "weekdayStart": 1,
+    "weekdayNext": 5
+   }
+  },
+  {
+   "start": "2026-11-29",
+   "today": "2026-11-28",
+   "expect": {
+    "next": "2026-11-29",
+    "daysUntil": 1,
+    "isToday": false,
+    "weekdayStart": 0,
+    "weekdayNext": 0
+   }
+  }
+ ],
+ "ordinals": [
+  [
+   1,
+   "1st"
+  ],
+  [
+   2,
+   "2nd"
+  ],
+  [
+   3,
+   "3rd"
+  ],
+  [
+   4,
+   "4th"
+  ],
+  [
+   10,
+   "10th"
+  ],
+  [
+   11,
+   "11th"
+  ],
+  [
+   12,
+   "12th"
+  ],
+  [
+   13,
+   "13th"
+  ],
+  [
+   21,
+   "21st"
+  ],
+  [
+   22,
+   "22nd"
+  ],
+  [
+   23,
+   "23rd"
+  ],
+  [
+   100,
+   "100th"
+  ],
+  [
+   101,
+   "101st"
+  ],
+  [
+   111,
+   "111th"
+  ],
+  [
+   112,
+   "112th"
+  ],
+  [
+   113,
+   "113th"
+  ],
+  [
+   121,
+   "121st"
+  ]
+ ],
+ "countdownValid": [
+  {
+   "y": 2030,
+   "m": 6,
+   "d": 15,
+   "today": "2026-11-28"
+  },
+  {
+   "y": 2026,
+   "m": 11,
+   "d": 28,
+   "today": "2026-11-28"
+  },
+  {
+   "y": 1900,
+   "m": 1,
+   "d": 1,
+   "today": "2026-11-28"
+  }
+ ],
+ "countdownInvalid": [
+  {
+   "y": 1899,
+   "m": 12,
+   "d": 31,
+   "today": "2026-11-28",
+   "error": "old"
+  },
+  {
+   "y": 2027,
+   "m": 2,
+   "d": 29,
+   "today": "2026-11-28",
+   "error": "invalid"
+  }
+ ],
  "invalid": [
   {
    "y": 2026,

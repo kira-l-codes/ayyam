@@ -34,3 +34,10 @@ A real calendar date, not in the future, year 1900 or later. Errors are `invalid
 Saved on the device as `{v, people:[{id,name,y,m,d,color}], selected, lang}`. Entries with an
 impossible date are dropped on load. Unreadable storage is kept aside and the app starts empty.
 Names are limited to 40 characters and are always shown as plain text.
+
+## Occasion types (1.4.0)
+
+- Every entry has a type: birthday, anniversary, graduation, remembrance, or a custom id. Missing or unknown means birthday.
+- Modes: Age (as above), Years (next = next yearly date, turning = the nth occurrence, years = completed years), Countdown (next = the date itself while it is today or later, then nothing to count).
+- Only Countdown accepts a future date; Age and Years refuse it. Ordinals are 1st, 2nd, 3rd, 4th, 11th to 13th as th.
+- Storage v3: {"v":3,"people":[{..., "type":"id"}],"types":[{"id","name","label","icon","mode","tag"}]}. Entries whose date is invalid for their type are dropped; invalid custom types are dropped.
