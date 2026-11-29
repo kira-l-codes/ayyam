@@ -89,10 +89,10 @@ class TypesTest {
         assertEquals("birthday", Store.decode(text)!!.people[0].type)
     }
 
-    @Test fun aFutureDateIsKeptOnlyForACountdownType() {
+    @Test fun loadingDoesNotJudgeFutureDatesButStillDropsImpossibleOnes() {
         val text = """{"v":3,"people":[
             {"id":"a","name":"Wedding","y":2030,"m":6,"d":1,"type":"cwed1"},
-            {"id":"b","name":"Nope","y":2030,"m":6,"d":1,"type":"anniversary"}],
+            {"id":"b","name":"Nope","y":2030,"m":2,"d":31,"type":"anniversary"}],
             "types":[{"id":"cwed1","name":"Wedding","label":"Date","icon":"\u2665","mode":"countdown","tag":0}]}"""
         val data = Store.decode(text)
         assertNotNull(data)
